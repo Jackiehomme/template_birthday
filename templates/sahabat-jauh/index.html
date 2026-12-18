@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#fbf6ec">
+    <title>Dari Jauh, Selamat Hari Jadi ✈️</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Special+Elite&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* ---------- core (shared by all templates) ---------- */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
+        body { overflow-x: hidden; min-height: 100vh; }
+        body.locked { overflow: hidden; }
+        button { font-family: inherit; }
+        img { max-width: 100%; }
+        #fx { position: fixed; inset: 0; pointer-events: none; z-index: 4000; }
+        #ytHolder { position: fixed; width: 200px; height: 113px; opacity: 0; pointer-events: none; left: -1000px; bottom: 8px; }
+
+        .reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .reveal.in { opacity: 1; transform: none; }
+
+        .screen {
+            position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 24px; z-index: 3000; transition: opacity 1s ease, visibility 1s ease; overflow: hidden;
+        }
+        .screen.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+        .hidden { display: none !important; }
+
+        main { display: none; }
+        main.show { display: block; }
+
+        .caret::after { content: '|'; margin-left: 2px; animation: k-blink 0.8s step-end infinite; }
+
+        /* Floating buttons */
+        .fab {
+            position: fixed; z-index: 2500; width: 52px; height: 52px; border-radius: 50%;
+            border: 1px solid var(--fab-border, rgba(255, 255, 255, 0.25));
+            background: var(--fab-bg, rgba(0, 0, 0, 0.55)); color: var(--fab-fg, #fff);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            font-size: 1.3em; cursor: pointer; display: none; align-items: center; justify-content: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25); transition: transform 0.3s ease;
+        }
+        .fab.show { display: flex; }
+        .fab:hover { transform: translateY(-3px); }
+        .music-fab { left: 18px; bottom: calc(22px + env(safe-area-inset-bottom)); }
+        .music-fab.playing span { display: inline-block; animation: k-spin 3s linear infinite; }
+        .top-fab { right: 18px; bottom: calc(22px + env(safe-area-inset-bottom)); }
+
+        /* Lightbox */
+        .lightbox {
+            position: fixed; inset: 0; z-index: 3500; background: var(--lb-bg, rgba(10, 8, 14, 0.94));
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+            opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        .lightbox.show { opacity: 1; visibility: visible; }
+        .lightbox img { max-width: 100%; max-height: 72vh; border-radius: 10px; box-shadow: 0 25px 70px rgba(0, 0, 0, 0.6); transition: opacity 0.25s ease; }
+        .lightbox p { margin-top: 18px; max-width: 560px; text-align: center; font-family: var(--lb-font, inherit); font-size: var(--lb-size, 1.3em); color: var(--lb-fg, #fff); }
+        .lb-btn {
+            position: absolute; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff; width: 48px; height: 48px; border-radius: 50%; font-size: 1.3em; cursor: pointer;
+        }
+        .lb-close { top: 18px; right: 18px; }
+        .lb-prev { left: 12px; top: 50%; transform: translateY(-50%); }
+        .lb-next { right: 12px; top: 50%; transform: translateY(-50%); }
+
+        /* Cake */
+        .cake-stage { display: flex; flex-direction: column; align-items: center; }
+        .cake { position: relative; width: 250px; height: 230px; margin-top: 60px; }
+        .cake .plate {
+            position: absolute; bottom: -8px; left: -25px; width: 300px; height: 26px; border-radius: 50%;
+            background: var(--plate, radial-gradient(ellipse, #fff 0%, #ddd 70%)); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        .cake .layer { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 14px 14px 10px 10px; }
+        .cake .layer-1 { bottom: 4px; width: 250px; height: 90px; background: linear-gradient(180deg, var(--cake-1a, #f7a1b5), var(--cake-1b, #e86a8a)); }
+        .cake .layer-2 { bottom: 90px; width: 190px; height: 75px; background: linear-gradient(180deg, var(--cake-2a, #fff1e4), var(--cake-2b, #ffd6b0)); }
+        .cake .layer-1::before, .cake .layer-2::before {
+            content: ''; position: absolute; top: -4px; left: 0; right: 0; height: 24px;
+            background: radial-gradient(circle at 10px 0, var(--frost-1, #fffaf3) 12px, transparent 13px) 0 0 / 26px 24px repeat-x;
+        }
+        .cake .layer-2::before { background: radial-gradient(circle at 10px 0, var(--frost-2, #f7a1b5) 12px, transparent 13px) 0 0 / 26px 24px repeat-x; }
+        .cake .sprinkles { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+        .cake .sprinkle { position: absolute; width: 4px; height: 10px; border-radius: 2px; }
+        .cake .cake-label {
+            position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; z-index: 2;
+            font: var(--cake-label-font, 700 38px/1 serif); color: var(--cake-label-color, #fff); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+        .cake .candles { position: absolute; bottom: 165px; left: 50%; transform: translateX(-50%); display: flex; }
+        .cake .candle {
+            position: relative; width: 14px; height: 55px; border-radius: 4px; cursor: pointer;
+            background: repeating-linear-gradient(45deg, var(--candle-a, #fff) 0 6px, var(--candle-b, #e86a8a) 6px 12px);
+        }
+        .cake .candle::before { content: ''; position: absolute; top: -8px; left: 50%; width: 2px; height: 9px; margin-left: -1px; background: #333; }
+        .cake .candle::after { content: ''; position: absolute; inset: -40px -14px -6px; } /* bigger tap target */
+        .cake .flame {
+            position: absolute; left: 50%; top: -34px; width: 16px; height: 28px; margin-left: -8px;
+            background: radial-gradient(ellipse at 50% 80%, #fff 0%, #ffe680 30%, #ff9a3c 60%, rgba(255, 90, 40, 0) 75%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: k-flicker 0.15s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 10px #ffb347) drop-shadow(0 0 25px rgba(255, 179, 71, 0.6));
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .cake .candle.out .flame { opacity: 0; transform: scale(0.2) translateY(10px); }
+        .cake .smoke { position: absolute; left: 50%; top: -30px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: rgba(200, 200, 200, 0.6); opacity: 0; }
+        .cake .candle.out .smoke { animation: k-smoke 1.6s ease-out forwards; }
+        .cake-hint { margin-top: 36px; color: var(--cake-hint, inherit); opacity: 0.85; }
+        .mic-btn {
+            margin-top: 14px; background: transparent; border: 1px solid var(--mic-border, currentColor); color: var(--mic-fg, inherit);
+            padding: 10px 22px; border-radius: 999px; cursor: pointer; font-size: 0.9em;
+        }
+        .mic-btn.listening { background: var(--mic-on, rgba(255, 255, 255, 0.12)); animation: k-throb 1.2s ease-in-out infinite; }
+
+        @keyframes k-blink { 50% { opacity: 0; } }
+        @keyframes k-spin { to { transform: rotate(360deg); } }
+        @keyframes k-flicker { from { transform: scale(1, 1) rotate(-2deg); } to { transform: scale(0.92, 1.08) rotate(2deg); } }
+        @keyframes k-smoke { 0% { opacity: 0.8; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-60px) scale(4); } }
+        @keyframes k-throb { 50% { transform: scale(1.05); } }
+        @keyframes k-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes k-pop { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes k-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+        @keyframes k-fade { from { opacity: 0; } to { opacity: 1; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        }
+        /* ---------- end core ---------- */
+        :root {
+            --paper: #fbf6ec;
+            --ink: #24324a;
+            --blue: #2b59c3;
+            --red: #d64545;
+            --stamp: #4a8c6f;
+            --kraft: #d9c3a0;
+            --airmail: repeating-linear-gradient(135deg, var(--red) 0 14px, #fff 14px 22px, var(--blue) 22px 36px, #fff 36px 44px);
+            --fab-bg: #fff; --fab-fg: var(--blue); --fab-border: rgba(43, 89, 195, 0.3);
+            --lb-bg: rgba(20, 30, 50, 0.94); --lb-font: 'Caveat', cursive; --lb-size: 1.8em; --lb-fg: #fff;
+            --cake-1a: #6f95e8; --cake-1b: #2b59c3; --cake-2a: #fff; --cake-2b: #f3e6cf;
+            --frost-1: #fff; --frost-2: #d64545; --candle-b: #d64545;
+            --cake-hint: var(--ink); --mic-fg: var(--blue); --mic-border: rgba(43, 89, 195, 0.45); --mic-on: rgba(43, 89, 195, 0.1);
+        }
+        body { font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); background-image: radial-gradient(rgba(36, 50, 74, 0.05) 1px, transparent 1px); background-size: 18px 18px; }
+        .hand { font-family: 'Caveat', cursive; }
+        .type { font-family: 'Special Elite', monospace; }
+
+        .btn { font-family: 'Special Elite', monospace; font-size: 1.05em; letter-spacing: 1px; background: var(--blue); color: #fff; border: none; padding: 15px 32px; border-radius: 6px; cursor: pointer; box-shadow: 0 10px 24px rgba(43, 89, 195, 0.3); transition: transform 0.2s; }
+        .btn:hover { transform: translateY(-2px) rotate(-1deg); }
+
+        /* Start: airmail envelope */
+        .start { background: var(--paper); }
+        .envelope { width: min(400px, 88vw); aspect-ratio: 16 / 10; background: #fff; position: relative; border: 10px solid transparent; border-image: var(--airmail) 10; box-shadow: 0 30px 60px rgba(36, 50, 74, 0.2); transform: rotate(-3deg); margin-bottom: 34px; animation: k-pop 0.9s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+                .envelope .inner { position: relative; height: 100%; text-align: left; padding: 18px; }
+        .envelope .to { font-family: 'Caveat', cursive; font-size: 1.9em; position: absolute; left: 30%; top: 46%; line-height: 1.1; }
+        .envelope .from { font-family: 'Special Elite', monospace; font-size: 0.75em; opacity: 0.7; }
+        .stampbox { position: absolute; right: 18px; top: 16px; width: 64px; height: 76px; background: var(--stamp); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 30px; outline: 4px dotted #fff; outline-offset: -4px; }
+        .postmark { position: absolute; right: 54px; top: 40px; width: 86px; height: 86px; border: 2px solid rgba(214, 69, 69, 0.7); border-radius: 50%; color: rgba(214, 69, 69, 0.8); font-family: 'Special Elite', monospace; font-size: 0.6em; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-18deg); line-height: 1.3; text-align: center; }
+        .start p { margin-bottom: 18px; opacity: 0.65; }
+
+        /* Hero: flight path */
+        .hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 18px; }
+        .route { width: min(640px, 100%); margin-bottom: 18px; }
+        .route svg { width: 100%; height: auto; overflow: visible; }
+        .route .path { fill: none; stroke: var(--blue); stroke-width: 2.5; stroke-dasharray: 8 8; }
+        .route .city { font-family: 'Special Elite', monospace; font-size: 15px; fill: var(--ink); }
+        .route .pin { fill: var(--red); }
+        .hero .hello { font-family: 'Caveat', cursive; font-size: 2em; color: var(--blue); }
+        .hero h1 { font-family: 'Caveat', cursive; font-weight: 700; font-size: clamp(3.2em, 15vw, 6em); line-height: 0.95; margin: 4px 0 14px; }
+        .hero .dist { font-family: 'Special Elite', monospace; font-size: 1.05em; }
+        .hero .dist b { color: var(--red); font-size: 1.4em; }
+
+        .section { max-width: 980px; margin: 0 auto; padding: 70px 18px; text-align: center; }
+        .title { font-family: 'Caveat', cursive; font-weight: 700; font-size: clamp(2.4em, 8vw, 3.6em); line-height: 1; }
+        .sub { font-family: 'Special Elite', monospace; font-size: 0.9em; opacity: 0.7; margin: 10px 0 32px; }
+
+        /* Countdown */
+        .countdown { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+        .cd { background: #fff; width: 96px; padding: 16px 6px 12px; box-shadow: 0 10px 24px rgba(36, 50, 74, 0.1); border-top: 6px solid var(--red); }
+        .cd b { display: block; font-family: 'Special Elite', monospace; font-size: 2.2em; color: var(--blue); }
+        .cd span { font-size: 0.8em; text-transform: uppercase; letter-spacing: 2px; opacity: 0.7; }
+        .meet-note { font-family: 'Caveat', cursive; font-size: 1.6em; margin-top: 18px; }
+
+        /* Postcards (flip) */
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+        .pc { perspective: 1200px; height: 230px; cursor: pointer; }
+        .pc-inner { position: relative; width: 100%; height: 100%; transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); transform-style: preserve-3d; }
+        .pc.flipped .pc-inner { transform: rotateY(180deg); }
+        .pc-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 14px 30px rgba(36, 50, 74, 0.18); background: #fff; }
+        .pc-front { background-size: cover; background-position: center; display: flex; align-items: flex-end; padding: 12px; border: 8px solid #fff; }
+        .pc-front .place { background: rgba(255, 255, 255, 0.92); font-family: 'Special Elite', monospace; padding: 6px 10px; font-size: 0.85em; }
+        .pc-front .flip-hint { position: absolute; top: 10px; right: 10px; background: var(--blue); color: #fff; font-size: 0.75em; padding: 4px 8px; border-radius: 4px; }
+        .pc-back { transform: rotateY(180deg); display: grid; grid-template-columns: 1.4fr 1fr; padding: 16px; text-align: left; }
+        .pc-back .msg { font-family: 'Caveat', cursive; font-size: 1.35em; line-height: 1.15; padding-right: 14px; border-right: 1px solid rgba(36, 50, 74, 0.25); overflow: auto; }
+        .pc-back .addr { padding-left: 14px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; position: relative; }
+        .pc-back .addr i { display: block; border-bottom: 1px solid rgba(36, 50, 74, 0.3); height: 18px; font-style: normal; font-family: 'Caveat', cursive; font-size: 1.1em; }
+        .pc-back .mini-stamp { position: absolute; top: 0; right: 0; width: 44px; height: 52px; background: var(--red); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; outline: 3px dotted #fff; outline-offset: -3px; }
+
+        /* Miss list */
+        .miss { max-width: 560px; margin: 0 auto; background: #fff; padding: 30px 26px; text-align: left; box-shadow: 0 14px 30px rgba(36, 50, 74, 0.1); background-image: repeating-linear-gradient(transparent 0 35px, rgba(43, 89, 195, 0.15) 35px 36px); }
+        .miss li { list-style: none; font-family: 'Caveat', cursive; font-size: 1.55em; line-height: 36px; display: flex; gap: 10px; }
+        .miss li::before { content: '✓'; color: var(--red); font-weight: 700; }
+
+        /* Letter (typewriter) */
+        .letter { max-width: 680px; margin: 0 auto; background: #fff; padding: 40px 30px; text-align: left; box-shadow: 0 20px 50px rgba(36, 50, 74, 0.15); position: relative; }
+        .letter::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--airmail); }
+        .letter p { font-family: 'Special Elite', monospace; line-height: 1.9; margin-bottom: 14px; font-size: 0.98em; }
+        .letter .sign { font-family: 'Caveat', cursive; font-size: 1.9em; text-align: right; color: var(--blue); }
+
+        /* Gallery */
+        .gallery { display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; }
+        .gallery figure { width: calc(50% - 11px); max-width: 290px; background: #fff; padding: 10px 10px 14px; cursor: zoom-in; box-shadow: 0 14px 30px rgba(36, 50, 74, 0.15); transform: rotate(var(--r)); }
+        .gallery figure.reveal { transform: translateY(36px) rotate(var(--r)); }
+        .gallery figure.reveal.in { transform: rotate(var(--r)); }
+        .gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+        .gallery figcaption { font-family: 'Caveat', cursive; font-size: 1.35em; margin-top: 6px; }
+        @media (min-width: 820px) { .gallery figure { width: calc(33.33% - 15px); } }
+
+        .finale { display: none; padding: 70px 18px; text-align: center; }
+        .finale.show { display: block; }
+        .finale .box { max-width: 560px; margin: 0 auto; background: #fff; padding: 46px 26px 40px; position: relative; box-shadow: 0 30px 60px rgba(36, 50, 74, 0.18); animation: k-pop 0.9s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+        .finale .box::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: var(--airmail); }
+        .finale h2 { font-family: 'Caveat', cursive; font-weight: 700; font-size: clamp(2.4em, 9vw, 3.4em); line-height: 1; color: var(--blue); }
+        .finale p { margin-top: 14px; line-height: 1.7; }
+        .finale .sig { font-family: 'Caveat', cursive; font-size: 1.8em; margin-top: 12px; }
+        .finale .btn { margin-top: 22px; }
+        footer { text-align: center; padding: 26px 18px 90px; font-family: 'Special Elite', monospace; font-size: 0.85em; opacity: 0.6; }
+    </style>
+</head>
+<body class="locked">
+    <section class="screen start" id="startScreen">
+        <div class="envelope">
+            <div class="inner">
+                <div class="from">DARI: <span data-fill="sender"></span>, <span data-fill="fromCity"></span></div>
+                <div class="postmark"><span data-fill="fromCity"></span><b id="pmDate"></b>AIR MAIL</div>
+                <div class="stampbox">✈️</div>
+                <div class="to">Untuk<br><span data-fill="name"></span></div>
+            </div>
+        </div>
+        <p>🔊 Volume on — surat ni ada bunyi</p>
+        <button class="btn" id="startBtn">Buka surat ✈️</button>
+    </section>
+
+    <main id="main">
+        <header class="hero">
+            <div class="route">
+                <svg viewBox="0 0 600 200" aria-hidden="true">
+                    <path id="flight" class="path" d="M40 150 C 180 10, 420 10, 560 150"/>
+                    <circle class="pin" cx="40" cy="150" r="8"/>
+                    <circle class="pin" cx="560" cy="150" r="8"/>
+                    <text class="city" x="40" y="182" text-anchor="middle" id="svgFrom"></text>
+                    <text class="city" x="560" y="182" text-anchor="middle" id="svgTo"></text>
+                    <text id="plane" font-size="30" text-anchor="middle" dominant-baseline="middle">✈️</text>
+                </svg>
+            </div>
+            <div class="hello">Selamat hari jadi,</div>
+            <h1 data-fill="name"></h1>
+            <p class="dist"><b id="km"></b> km jauh, tapi tetap dekat di hati 💙</p>
+        </header>
+
+        <section class="section">
+            <h2 class="title reveal">Sampai kita jumpa lagi…</h2>
+            <p class="sub reveal" data-fill="meetLabel"></p>
+            <div class="countdown reveal" id="countdown"></div>
+            <p class="meet-note reveal" id="meetNote"></p>
+        </section>
+
+        <section class="section">
+            <h2 class="title reveal">Poskad untuk kau 💌</h2>
+            <p class="sub reveal">Tekan poskad untuk terbalikkan</p>
+            <div class="cards" id="cards"></div>
+        </section>
+
+        <section class="section">
+            <h2 class="title reveal">Benda yang aku rindu</h2>
+            <p class="sub reveal">(senarai panjang, ni yang muat je)</p>
+            <ul class="miss reveal" id="miss"></ul>
+        </section>
+
+        <section class="section">
+            <h2 class="title reveal">Sepucuk surat</h2>
+            <p class="sub reveal">ditaip dengan sepenuh hati</p>
+            <article class="letter reveal" id="letter"></article>
+        </section>
+
+        <section class="section">
+            <h2 class="title reveal">Kenangan kita 📸</h2>
+            <p class="sub reveal">Tekan gambar untuk besarkan</p>
+            <div class="gallery" id="gallery"></div>
+        </section>
+
+        <section class="section">
+            <h2 class="title reveal">Tiup lilin dari jauh 🎂</h2>
+            <p class="sub reveal">Aku tak dapat ada kat situ, jadi kau tiup untuk kita berdua</p>
+            <div class="reveal" id="cake"></div>
+        </section>
+
+        <section class="finale" id="finale">
+            <div class="box">
+                <h2>Jarak cuma nombor</h2>
+                <p data-fill="finaleText"></p>
+                <div class="sig">— <span data-fill="sender"></span> ✈️</div>
+                <button class="btn" id="replayBtn">Sambut lagi 🎉</button>
+            </div>
+        </section>
+        <footer>dihantar dari <span data-fill="fromCity"></span> ke <span data-fill="toCity"></span> dengan rindu 💙</footer>
+    </main>
+
+    <script>
+        /* =========================================================
+           ✏️  EDIT SINI — nama, mesej, gambar & lagu
+           ========================================================= */
+        const CONFIG = {
+            name: 'Hana',
+            sender: 'Iman',
+            pageTitle: 'Dari Jauh, Selamat Hari Jadi ✈️',
+            fromCity: 'Kuala Lumpur',             // bandar pengirim
+            toCity: 'Melbourne',                  // bandar penerima
+            distanceKm: 6300,
+            nextMeet: '2027-06-15T10:00:00',      // tarikh jumpa seterusnya — kosongkan '' kalau belum tahu
+            meetLabel: 'Kiraan detik ke cuti sekolah, Jun 2027',
+            finaleText: 'Walaupun kita lain zon waktu, kau tetap orang pertama aku nak cerita bila ada apa-apa. Selamat hari jadi, sahabat. Jumpa nanti — dan bila jumpa, kau belanja. 😜',
+            youtubeId: 'SRmSoTgOXiQ'              // ID lagu YouTube — kosongkan '' kalau tak nak muzik
+        };
+
+        // Poskad: img = gambar depan, place = cop tempat, t = mesej belakang
+        const POSTCARDS = [
+            { img: 'media/photo-1.svg', place: '📍 Tempat kita jumpa', t: 'Ingat tak hari pertama kita jumpa? Kau pinjam pen aku dan tak pulangkan sampai sekarang.' },
+            { img: 'media/photo-2.svg', place: '📍 Mamak biasa', t: 'Meja hujung tu masih kosong. Tunggu kau balik.' },
+            { img: 'media/photo-3.svg', place: '📍 Trip pantai', t: 'Kita kena ulang trip ni. Kali ni aku bawa sunblock, janji.' }
+        ];
+
+        const MISS = [
+            'Lepak sampai lupa masa',
+            'Gelak kau yang kuat gila',
+            'Makan roti canai jam 2 pagi',
+            'Gosip yang tak habis-habis',
+            'Kau, secara keseluruhan'
+        ];
+
+        const LETTER = [
+            'Untuk sahabat aku yang paling jauh,',
+            'Selamat hari jadi! Aku tahu aku tak dapat peluk kau hari ni, jadi aku buat benda ni. Harap kau senyum (atau nangis sikit, takpe).',
+            'Jauh tak pernah buat kita jadi asing. Setiap voice note, setiap video call pukul 3 pagi sebab salah kira zon waktu — semua tu bukti kita masih kita.',
+            'Jaga diri baik-baik kat sana. Makan cukup, tidur cukup, dan jangan lupa aku kat sini sentiasa doakan kau.'
+        ];
+
+        const PHOTOS = [
+            { src: 'media/photo-1.svg', cap: 'Sebelum kau terbang ✈️' },
+            { src: 'media/photo-2.svg', cap: 'Video call paling lama' },
+            { src: 'media/photo-3.svg', cap: 'Bila kita jumpa balik nanti' }
+        ];
+
+        const THEME = { confetti: ['#2b59c3', '#d64545', '#ffffff', '#4a8c6f', '#f3c969'], glyphs: ['✈️', '💌', '💙', '⭐'], ambientEvery: 30 };
+        /* ======================= tamat bahagian edit ======================= */
+
+        /* =====================================================================
+           CORE — kesan, muzik, galeri, kek (tak perlu ubah bahagian ni)
+           ===================================================================== */
+        const $ = (id) => document.getElementById(id);
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const rand = (a, b) => a + Math.random() * (b - a);
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // data-fill="key" → teks dari CONFIG, data-src / data-bg → gambar dari CONFIG
+        function fillAll(root = document) {
+            root.querySelectorAll('[data-fill]').forEach((el) => { const v = CONFIG[el.dataset.fill]; el.textContent = v == null ? '' : v; });
+            root.querySelectorAll('[data-src]').forEach((el) => { el.src = CONFIG[el.dataset.src] || ''; });
+            root.querySelectorAll('[data-bg]').forEach((el) => { el.style.backgroundImage = `url("${CONFIG[el.dataset.bg] || ''}")`; });
+        }
+        fillAll();
+        if (CONFIG.pageTitle) document.title = CONFIG.pageTitle;
+
+        /* ---------- Particles ---------- */
+        const FX = (() => {
+            const cv = document.createElement('canvas');
+            cv.id = 'fx';
+            document.body.prepend(cv);
+            const ctx = cv.getContext('2d');
+            const DPR = Math.min(window.devicePixelRatio || 1, 2);
+            const ps = [];
+            const COLORS = THEME.confetti;
+            const GLYPHS = THEME.glyphs || [];
+            let W = 0, H = 0, ambient = false, frame = 0;
+
+            function resize() {
+                W = window.innerWidth; H = window.innerHeight;
+                cv.width = W * DPR; cv.height = H * DPR;
+                ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                ctx.textAlign = 'center';
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            function piece(x, y, vx, vy, max) {
+                ps.push({ k: 'c', x, y, vx, vy, w: rand(6, 12), h: rand(4, 8), c: pick(COLORS), r: rand(0, 3), vr: rand(-0.15, 0.15), life: 0, max });
+            }
+            function burst(x, y, n = 50, p = 8) {
+                for (let i = 0; i < n; i++) { const a = rand(0, Math.PI * 2), s = rand(2, p + 2); piece(x, y, Math.cos(a) * s, Math.sin(a) * s - 4, rand(140, 200)); }
+            }
+            function rain(n = 140) {
+                for (let i = 0; i < n; i++) piece(rand(0, W), -20 - rand(0, H * 0.6), rand(-1, 1), rand(2, 5), 420);
+            }
+            function firework(x, y) {
+                const c = pick(COLORS);
+                for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2, s = rand(3, 6); ps.push({ k: 's', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, c, life: 0, max: rand(70, 90) }); }
+            }
+            function emoji(x, y, n = 8, glyphs = GLYPHS) {
+                if (!glyphs.length) return;
+                for (let i = 0; i < n; i++) ps.push({ k: 'e', x, y, vx: rand(-3, 3), vy: rand(-8, -3), g: pick(glyphs), size: rand(18, 32), life: 0, max: 90 });
+            }
+            function spawnAmbient() {
+                if (!GLYPHS.length) return;
+                ps.push({ k: 'a', x: rand(0, W), y: H + 30, vx: rand(-0.15, 0.15), vy: -rand(0.35, 0.95), size: rand(12, 26), g: pick(GLYPHS), sway: rand(0, 6.28), alpha: rand(0.3, 0.7) });
+            }
+            function celebrate(n = 8) {
+                rain(180);
+                let i = 0;
+                const t = setInterval(() => { firework(W * rand(0.15, 0.85), H * rand(0.15, 0.45)); if (++i >= n) clearInterval(t); }, 320);
+            }
+            function tick() {
+                frame++;
+                ctx.clearRect(0, 0, W, H);
+                if (ambient && !reduceMotion && frame % (THEME.ambientEvery || 22) === 0 && ps.length < 260) spawnAmbient();
+                for (let i = ps.length - 1; i >= 0; i--) {
+                    const p = ps[i];
+                    p.life = (p.life || 0) + 1;
+                    if (p.k === 'a') {
+                        p.sway += 0.02; p.x += p.vx + Math.sin(p.sway) * 0.4; p.y += p.vy;
+                        ctx.globalAlpha = p.alpha * Math.min(1, p.y / (H * 0.25));
+                        ctx.font = p.size + 'px serif'; ctx.fillText(p.g, p.x, p.y);
+                        if (p.y < -40) ps.splice(i, 1);
+                    } else if (p.k === 'c') {
+                        p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.18;
+                        p.x += p.vx + Math.sin(p.life * 0.1) * 0.6; p.y += p.vy; p.r += p.vr;
+                        ctx.globalAlpha = Math.max(0, 1 - p.life / p.max);
+                        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+                        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.life * 0.15)) + 1);
+                        ctx.restore();
+                        if (p.life > p.max || p.y > H + 40) ps.splice(i, 1);
+                    } else if (p.k === 's') {
+                        p.vx *= 0.96; p.vy = p.vy * 0.96 + 0.05; p.x += p.vx; p.y += p.vy;
+                        ctx.globalAlpha = Math.max(0, 1 - p.life / p.max); ctx.fillStyle = p.c;
+                        ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill();
+                        if (p.life > p.max) ps.splice(i, 1);
+                    } else if (p.k === 'e') {
+                        p.vy += 0.18; p.x += p.vx; p.y += p.vy;
+                        ctx.globalAlpha = Math.max(0, 1 - p.life / p.max);
+                        ctx.font = p.size + 'px serif'; ctx.fillText(p.g, p.x, p.y);
+                        if (p.life > p.max) ps.splice(i, 1);
+                    }
+                }
+                ctx.globalAlpha = 1;
+                requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+            return { burst, rain, firework, emoji, celebrate, ambient: (v) => { ambient = v; }, size: () => ({ W, H }) };
+        })();
+
+        /* ---------- Sound (Web Audio, no files needed) ---------- */
+        let audioCtx = null;
+        function beep(freq = 800, dur = 0.05, type = 'square', vol = 0.06, when = 0) {
+            if (!audioCtx) return;
+            const t = audioCtx.currentTime + when;
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = type; o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+        }
+        function chime(notes = [523, 659, 784, 1047], type = 'triangle', gap = 0.09) { notes.forEach((f, i) => beep(f, 0.22, type, 0.08, i * gap)); }
+        function popSound() { beep(rand(380, 520), 0.09, 'triangle', 0.16); beep(rand(1100, 1400), 0.05, 'sine', 0.06, 0.02); }
+        function typeClick() {
+            const kb = $('keyboardAudio');
+            if (kb) { const c = kb.cloneNode(); c.volume = 0.7; c.play().catch(() => {}); }
+            else beep(rand(760, 900), 0.04, 'square', 0.035);
+        }
+        function typeText(el, text, speed = 60, sound = true) {
+            return new Promise((resolve) => {
+                const chars = Array.from(text);
+                let i = 0;
+                el.classList.add('caret');
+                const step = () => {
+                    if (i >= chars.length) { el.classList.remove('caret'); resolve(); return; }
+                    el.textContent += chars[i];
+                    if (sound && chars[i] !== ' ') typeClick();
+                    i++;
+                    setTimeout(step, speed + Math.random() * 40);
+                };
+                step();
+            });
+        }
+
+        /* ---------- Floating buttons ---------- */
+        document.body.insertAdjacentHTML('beforeend',
+            '<button class="fab music-fab" id="musicFab" aria-label="Muzik"><span>🎵</span></button>' +
+            '<button class="fab top-fab" id="topFab" aria-label="Ke atas">⬆</button>');
+
+        /* ---------- YouTube background music ---------- */
+        let started = false;
+        const Music = (() => {
+            const id = CONFIG.youtubeId;
+            let yt = null, ready = false, wanted = false, playing = false;
+            if (id) {
+                const s = document.createElement('script');
+                s.src = 'https://www.youtube.com/iframe_api';
+                document.head.appendChild(s);
+            }
+            window.onYouTubeIframeAPIReady = () => { if (started) prepare(); };
+            function updateFab() {
+                $('musicFab').classList.toggle('playing', playing);
+                $('musicFab').querySelector('span').textContent = playing ? '🎵' : '🔇';
+            }
+            function prepare() {
+                if (yt || !id || !window.YT || !window.YT.Player) return;
+                const holder = document.createElement('div');
+                holder.id = 'ytHolder';
+                document.body.appendChild(holder);
+                const vars = { autoplay: 0, controls: 0, playsinline: 1, rel: 0, loop: 1, playlist: id };
+                if (location.protocol.startsWith('http')) vars.origin = location.origin;
+                yt = new YT.Player('ytHolder', {
+                    videoId: id, playerVars: vars,
+                    events: {
+                        onReady: () => { ready = true; if (wanted) play(); },
+                        onStateChange: (e) => { playing = e.data === YT.PlayerState.PLAYING; updateFab(); }
+                    }
+                });
+            }
+            function play() { wanted = true; prepare(); if (!ready) return; yt.unMute(); yt.setVolume(70); yt.playVideo(); }
+            function pause() { wanted = false; if (ready) yt.pauseVideo(); }
+            $('musicFab').addEventListener('click', () => { playing ? pause() : play(); });
+            return { prepare, play, pause };
+        })();
+
+        // Call from the first button the visitor taps (browsers only allow sound after a tap)
+        async function unlockAudio() {
+            started = true;
+            const kb = $('keyboardAudio');
+            if (kb) kb.play().then(() => { kb.pause(); kb.currentTime = 0; }).catch(() => {});
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                await audioCtx.resume();
+            } catch (e) { audioCtx = null; }
+            Music.prepare();
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('gone', s.id !== id));
+        }
+
+        let revealIO = null;
+        function observeReveals() {
+            if (!revealIO) {
+                revealIO = new IntersectionObserver((entries) => {
+                    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); revealIO.unobserve(en.target); } });
+                }, { threshold: 0.15 });
+            }
+            document.querySelectorAll('.reveal:not(.in)').forEach((el) => revealIO.observe(el));
+        }
+        // Run fn once, the first time el scrolls into view
+        function whenVisible(el, fn, threshold = 0.35) {
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach((en) => { if (en.isIntersecting) { io.disconnect(); fn(el); } });
+            }, { threshold });
+            io.observe(el);
+        }
+
+        function enterMain(opts = {}) {
+            Music.play();
+            document.querySelectorAll('.screen').forEach((s) => s.classList.add('gone'));
+            document.body.classList.remove('locked');
+            $('main').classList.add('show');
+            if (CONFIG.youtubeId) $('musicFab').classList.add('show');
+            FX.ambient(true);
+            window.scrollTo(0, 0);
+            if (opts.celebrate !== false) setTimeout(() => FX.celebrate(opts.fireworks || 4), 250);
+            observeReveals();
+        }
+
+        window.addEventListener('scroll', () => {
+            const y = window.scrollY;
+            $('topFab').classList.toggle('show', y > 500);
+            if (!reduceMotion) document.querySelectorAll('[data-parallax]').forEach((el) => {
+                el.style.transform = `translateY(${y * parseFloat(el.dataset.parallax)}px)`;
+            });
+        }, { passive: true });
+        $('topFab').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        // Tap on empty space → small confetti pop
+        document.addEventListener('click', (e) => {
+            if (!$('main').classList.contains('show')) return;
+            if (e.target.closest('button, a, input, label, select, video, .lightbox, [data-nosparkle]')) return;
+            FX.burst(e.clientX, e.clientY, 12, 4);
+        });
+
+        /* ---------- Lightbox ---------- */
+        const Lightbox = (() => {
+            let list = [], idx = 0, box, img, cap, touchX = null;
+            function build() {
+                box = document.createElement('div');
+                box.className = 'lightbox';
+                box.setAttribute('aria-hidden', 'true');
+                box.innerHTML = '<button class="lb-btn lb-close" aria-label="Tutup">✕</button><button class="lb-btn lb-prev" aria-label="Sebelum">‹</button><img alt=""><p></p><button class="lb-btn lb-next" aria-label="Seterusnya">›</button>';
+                document.body.appendChild(box);
+                img = box.querySelector('img'); cap = box.querySelector('p');
+                box.querySelector('.lb-close').onclick = close;
+                box.querySelector('.lb-prev').onclick = () => show(idx - 1);
+                box.querySelector('.lb-next').onclick = () => show(idx + 1);
+                box.addEventListener('click', (e) => { if (e.target === box) close(); });
+                box.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+                box.addEventListener('touchend', (e) => {
+                    if (touchX === null) return;
+                    const dx = e.changedTouches[0].clientX - touchX;
+                    if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
+                    touchX = null;
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (!box.classList.contains('show')) return;
+                    if (e.key === 'Escape') close();
+                    if (e.key === 'ArrowLeft') show(idx - 1);
+                    if (e.key === 'ArrowRight') show(idx + 1);
+                });
+            }
+            function show(i) {
+                idx = (i + list.length) % list.length;
+                const p = list[idx];
+                img.style.opacity = '0';
+                const pre = new Image();
+                pre.onload = pre.onerror = () => { img.src = p.src; img.alt = p.cap || ''; cap.textContent = p.cap || ''; img.style.opacity = '1'; };
+                pre.src = p.src;
+                const multi = list.length > 1;
+                box.querySelector('.lb-prev').style.display = multi ? '' : 'none';
+                box.querySelector('.lb-next').style.display = multi ? '' : 'none';
+            }
+            function open(l, i) { if (!box) build(); list = l; show(i); box.classList.add('show'); document.body.classList.add('locked'); }
+            function close() { box.classList.remove('show'); document.body.classList.remove('locked'); }
+            return { open, close };
+        })();
+
+        /* ---------- Cake with candles (tap or blow into mic) ---------- */
+        function mountCake(stage, opts = {}) {
+            const n = Math.max(1, Math.min(opts.candles || 3, 9));
+            const T = Object.assign({
+                hint: 'Tekan setiap lilin untuk tiup 🕯️',
+                left: (k) => `Lagi ${k} lilin! 🕯️`,
+                done: 'Yeayyy! Semoga semua hajat tercapai 🎉',
+                mic: '🎤 atau tiup betul-betul guna mic',
+                micOn: '🎤 Tiup sekarang! (tekan untuk berhenti)',
+                micFail: 'Mic tak boleh guna, tekan lilin je ye 🕯️'
+            }, opts.text || {});
+            stage.classList.add('cake-stage');
+            stage.innerHTML = `
+                <div class="cake">
+                    <div class="plate"></div>
+                    <div class="layer layer-1"><div class="sprinkles"></div><div class="cake-label"></div></div>
+                    <div class="layer layer-2"></div>
+                    <div class="candles"></div>
+                </div>
+                <p class="cake-hint"></p>
+                <button class="mic-btn" type="button"></button>`;
+            const q = (s) => stage.querySelector(s);
+            const hint = q('.cake-hint'), mic = q('.mic-btn');
+            hint.textContent = T.hint; mic.textContent = T.mic;
+            if (opts.label) q('.cake-label').textContent = opts.label;
+            const sprColors = opts.sprinkles || THEME.confetti;
+            for (let i = 0; i < (opts.label ? 14 : 26); i++) {
+                const s = document.createElement('div');
+                s.className = 'sprinkle';
+                s.style.cssText = `left:${rand(5, 95)}%;top:${rand(30, 90)}%;background:${sprColors[i % sprColors.length]};transform:rotate(${rand(0, 180)}deg)`;
+                q('.sprinkles').appendChild(s);
+            }
+            const box = q('.candles');
+            box.style.gap = (n <= 1 ? 0 : Math.min(30, Math.floor((176 - n * 14) / (n - 1)))) + 'px';
+            let left = n;
+            for (let i = 0; i < n; i++) {
+                const c = document.createElement('div');
+                c.className = 'candle';
+                c.innerHTML = '<div class="flame"></div><div class="smoke"></div>';
+                c.addEventListener('click', () => blow(c));
+                box.appendChild(c);
+            }
+            function blow(c) {
+                if (!c || c.classList.contains('out')) return;
+                c.classList.add('out');
+                beep(rand(300, 420), 0.25, 'sine', 0.05);
+                left--;
+                if (left === 0) done(); else hint.textContent = T.left(left);
+            }
+            function done() {
+                stopMic();
+                hint.textContent = T.done;
+                mic.style.display = 'none';
+                chime([523, 659, 784, 1047, 1319]);
+                FX.celebrate(9);
+                if (opts.onDone) setTimeout(opts.onDone, 2200);
+            }
+            let stream = null, raf = null;
+            mic.addEventListener('click', async () => {
+                if (stream) { stopMic(); return; }
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    const ac = audioCtx || (audioCtx = new (window.AudioContext || window.webkitAudioContext)());
+                    await ac.resume();
+                    const an = ac.createAnalyser();
+                    an.fftSize = 512;
+                    ac.createMediaStreamSource(stream).connect(an);
+                    const data = new Uint8Array(an.fftSize);
+                    let loud = 0;
+                    mic.classList.add('listening'); mic.textContent = T.micOn;
+                    const listen = () => {
+                        an.getByteTimeDomainData(data);
+                        let sum = 0;
+                        for (const v of data) { const d = (v - 128) / 128; sum += d * d; }
+                        loud = Math.sqrt(sum / data.length) > 0.18 ? loud + 1 : 0;
+                        if (loud > 6) { loud = 0; blow(box.querySelector('.candle:not(.out)')); }
+                        if (stream) raf = requestAnimationFrame(listen);
+                    };
+                    listen();
+                } catch (e) { mic.textContent = T.micFail; stream = null; }
+            });
+            function stopMic() {
+                if (!stream) return;
+                stream.getTracks().forEach((t) => t.stop());
+                stream = null; cancelAnimationFrame(raf);
+                mic.classList.remove('listening'); mic.textContent = T.mic;
+            }
+        }
+        /* ============================ end core ============================ */
+
+        $('pmDate').textContent = new Date().toLocaleDateString('ms-MY', { day: '2-digit', month: 'short', year: 'numeric' });
+        $('svgFrom').textContent = CONFIG.fromCity;
+        $('svgTo').textContent = CONFIG.toCity;
+
+        $('startBtn').addEventListener('click', async () => {
+            await unlockAudio();
+            chime([587, 740, 880], 'sine');
+            enterMain({ fireworks: 4 });
+            flyPlane();
+            countUp($('km'), Number(CONFIG.distanceKm) || 0);
+        });
+
+        // Plane follows the flight path, back and forth
+        function flyPlane() {
+            const path = $('flight'), plane = $('plane');
+            const L = path.getTotalLength();
+            let t0 = null;
+            const step = (t) => {
+                if (t0 === null) t0 = t;
+                const k = ((t - t0) / 5000) % 2;
+                const f = k < 1 ? k : 2 - k;
+                const ease = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+                const p = path.getPointAtLength(ease * L);
+                const p2 = path.getPointAtLength(Math.min(L, ease * L + 1));
+                let ang = Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI;
+                if (k >= 1) ang += 180;
+                plane.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${ang + 45})`);
+                requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        }
+
+        function countUp(el, n) {
+            const t0 = performance.now(), dur = 2000;
+            const step = (t) => {
+                const k = Math.min(1, (t - t0) / dur);
+                el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString('ms-MY');
+                if (k < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        }
+
+        // Countdown
+        (function countdown() {
+            const box = $('countdown');
+            const target = CONFIG.nextMeet ? new Date(CONFIG.nextMeet).getTime() : NaN;
+            if (!target || isNaN(target) || target <= Date.now()) {
+                box.style.display = 'none';
+                $('meetNote').textContent = 'Tarikh belum tahu, tapi aku dah tak sabar. 🤞';
+                return;
+            }
+            const units = [['hari', 86400000], ['jam', 3600000], ['minit', 60000], ['saat', 1000]];
+            units.forEach(([u]) => { const d = document.createElement('div'); d.className = 'cd'; d.innerHTML = '<b>0</b><span></span>'; d.querySelector('span').textContent = u; box.appendChild(d); });
+            const tick = () => {
+                let left = Math.max(0, target - Date.now());
+                units.forEach(([, ms], i) => { const v = Math.floor(left / ms); left -= v * ms; box.children[i].querySelector('b').textContent = v; });
+            };
+            tick();
+            setInterval(tick, 1000);
+            $('meetNote').textContent = 'Lepas tu kita lepak macam dulu-dulu ☕';
+        })();
+
+        POSTCARDS.forEach((c, i) => {
+            const d = document.createElement('div');
+            d.className = 'pc reveal';
+            d.style.transitionDelay = (i * 0.08) + 's';
+            d.innerHTML = `<div class="pc-inner">
+                <div class="pc-face pc-front"><span class="place"></span><span class="flip-hint">tekan ↻</span></div>
+                <div class="pc-face pc-back"><div class="msg"></div><div class="addr"><div class="mini-stamp">💌</div><i></i><i></i><i></i></div></div>
+            </div>`;
+            d.querySelector('.pc-front').style.backgroundImage = `url("${c.img}")`;
+            d.querySelector('.place').textContent = c.place;
+            d.querySelector('.msg').textContent = c.t;
+            const lines = d.querySelectorAll('.addr i');
+            lines[0].textContent = CONFIG.name;
+            lines[1].textContent = CONFIG.toCity;
+            d.addEventListener('click', (e) => {
+                d.classList.toggle('flipped');
+                if (d.classList.contains('flipped')) { beep(900, 0.06, 'sine', 0.05); FX.emoji(e.clientX, e.clientY, 5, ['💌', '💙', '✈️']); }
+            });
+            $('cards').appendChild(d);
+        });
+
+        MISS.forEach((t) => { const li = document.createElement('li'); li.textContent = t; $('miss').appendChild(li); });
+
+        LETTER.forEach((t) => { const p = document.createElement('p'); p.textContent = t; $('letter').appendChild(p); });
+        const sign = document.createElement('div');
+        sign.className = 'sign';
+        sign.textContent = 'Rindu, ' + CONFIG.sender;
+        $('letter').appendChild(sign);
+
+        PHOTOS.forEach((p, i) => {
+            const fig = document.createElement('figure');
+            fig.className = 'reveal';
+            fig.style.setProperty('--r', ((i % 2 ? 1 : -1) * rand(1.5, 3)).toFixed(1) + 'deg');
+            fig.innerHTML = '<img loading="lazy" alt=""><figcaption></figcaption>';
+            fig.querySelector('img').src = p.src;
+            fig.querySelector('img').alt = p.cap;
+            fig.querySelector('figcaption').textContent = p.cap;
+            fig.addEventListener('click', () => Lightbox.open(PHOTOS, i));
+            $('gallery').appendChild(fig);
+        });
+
+        mountCake($('cake'), {
+            candles: 3,
+            text: { done: 'Hajat dah sampai — terus ke ' + CONFIG.fromCity + ' ✈️' },
+            onDone: () => { $('finale').classList.add('show'); $('finale').scrollIntoView({ behavior: 'smooth' }); }
+        });
+        $('replayBtn').addEventListener('click', () => FX.celebrate(5));
+    </script>
+</body>
+</html>

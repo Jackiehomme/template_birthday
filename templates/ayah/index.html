@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f1b2d">
+    <title>Selamat Hari Jadi Ayah 🎖️</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* ---------- core (shared by all templates) ---------- */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
+        body { overflow-x: hidden; min-height: 100vh; }
+        body.locked { overflow: hidden; }
+        button { font-family: inherit; }
+        img { max-width: 100%; }
+        #fx { position: fixed; inset: 0; pointer-events: none; z-index: 4000; }
+        #ytHolder { position: fixed; width: 200px; height: 113px; opacity: 0; pointer-events: none; left: -1000px; bottom: 8px; }
+
+        .reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .reveal.in { opacity: 1; transform: none; }
+
+        .screen {
+            position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 24px; z-index: 3000; transition: opacity 1s ease, visibility 1s ease; overflow: hidden;
+        }
+        .screen.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+        .hidden { display: none !important; }
+
+        main { display: none; }
+        main.show { display: block; }
+
+        .caret::after { content: '|'; margin-left: 2px; animation: k-blink 0.8s step-end infinite; }
+
+        /* Floating buttons */
+        .fab {
+            position: fixed; z-index: 2500; width: 52px; height: 52px; border-radius: 50%;
+            border: 1px solid var(--fab-border, rgba(255, 255, 255, 0.25));
+            background: var(--fab-bg, rgba(0, 0, 0, 0.55)); color: var(--fab-fg, #fff);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            font-size: 1.3em; cursor: pointer; display: none; align-items: center; justify-content: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25); transition: transform 0.3s ease;
+        }
+        .fab.show { display: flex; }
+        .fab:hover { transform: translateY(-3px); }
+        .music-fab { left: 18px; bottom: calc(22px + env(safe-area-inset-bottom)); }
+        .music-fab.playing span { display: inline-block; animation: k-spin 3s linear infinite; }
+        .top-fab { right: 18px; bottom: calc(22px + env(safe-area-inset-bottom)); }
+
+        /* Lightbox */
+        .lightbox {
+            position: fixed; inset: 0; z-index: 3500; background: var(--lb-bg, rgba(10, 8, 14, 0.94));
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+            opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        .lightbox.show { opacity: 1; visibility: visible; }
+        .lightbox img { max-width: 100%; max-height: 72vh; border-radius: 10px; box-shadow: 0 25px 70px rgba(0, 0, 0, 0.6); transition: opacity 0.25s ease; }
+        .lightbox p { margin-top: 18px; max-width: 560px; text-align: center; font-family: var(--lb-font, inherit); font-size: var(--lb-size, 1.3em); color: var(--lb-fg, #fff); }
+        .lb-btn {
+            position: absolute; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff; width: 48px; height: 48px; border-radius: 50%; font-size: 1.3em; cursor: pointer;
+        }
+        .lb-close { top: 18px; right: 18px; }
+        .lb-prev { left: 12px; top: 50%; transform: translateY(-50%); }
+        .lb-next { right: 12px; top: 50%; transform: translateY(-50%); }
+
+        /* Cake */
+        .cake-stage { display: flex; flex-direction: column; align-items: center; }
+        .cake { position: relative; width: 250px; height: 230px; margin-top: 60px; }
+        .cake .plate {
+            position: absolute; bottom: -8px; left: -25px; width: 300px; height: 26px; border-radius: 50%;
+            background: var(--plate, radial-gradient(ellipse, #fff 0%, #ddd 70%)); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        .cake .layer { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 14px 14px 10px 10px; }
+        .cake .layer-1 { bottom: 4px; width: 250px; height: 90px; background: linear-gradient(180deg, var(--cake-1a, #f7a1b5), var(--cake-1b, #e86a8a)); }
+        .cake .layer-2 { bottom: 90px; width: 190px; height: 75px; background: linear-gradient(180deg, var(--cake-2a, #fff1e4), var(--cake-2b, #ffd6b0)); }
+        .cake .layer-1::before, .cake .layer-2::before {
+            content: ''; position: absolute; top: -4px; left: 0; right: 0; height: 24px;
+            background: radial-gradient(circle at 10px 0, var(--frost-1, #fffaf3) 12px, transparent 13px) 0 0 / 26px 24px repeat-x;
+        }
+        .cake .layer-2::before { background: radial-gradient(circle at 10px 0, var(--frost-2, #f7a1b5) 12px, transparent 13px) 0 0 / 26px 24px repeat-x; }
+        .cake .sprinkles { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+        .cake .sprinkle { position: absolute; width: 4px; height: 10px; border-radius: 2px; }
+        .cake .cake-label {
+            position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; z-index: 2;
+            font: var(--cake-label-font, 700 38px/1 serif); color: var(--cake-label-color, #fff); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+        .cake .candles { position: absolute; bottom: 165px; left: 50%; transform: translateX(-50%); display: flex; }
+        .cake .candle {
+            position: relative; width: 14px; height: 55px; border-radius: 4px; cursor: pointer;
+            background: repeating-linear-gradient(45deg, var(--candle-a, #fff) 0 6px, var(--candle-b, #e86a8a) 6px 12px);
+        }
+        .cake .candle::before { content: ''; position: absolute; top: -8px; left: 50%; width: 2px; height: 9px; margin-left: -1px; background: #333; }
+        .cake .candle::after { content: ''; position: absolute; inset: -40px -14px -6px; } /* bigger tap target */
+        .cake .flame {
+            position: absolute; left: 50%; top: -34px; width: 16px; height: 28px; margin-left: -8px;
+            background: radial-gradient(ellipse at 50% 80%, #fff 0%, #ffe680 30%, #ff9a3c 60%, rgba(255, 90, 40, 0) 75%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: k-flicker 0.15s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 10px #ffb347) drop-shadow(0 0 25px rgba(255, 179, 71, 0.6));
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .cake .candle.out .flame { opacity: 0; transform: scale(0.2) translateY(10px); }
+        .cake .smoke { position: absolute; left: 50%; top: -30px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: rgba(200, 200, 200, 0.6); opacity: 0; }
+        .cake .candle.out .smoke { animation: k-smoke 1.6s ease-out forwards; }
+        .cake-hint { margin-top: 36px; color: var(--cake-hint, inherit); opacity: 0.85; }
+        .mic-btn {
+            margin-top: 14px; background: transparent; border: 1px solid var(--mic-border, currentColor); color: var(--mic-fg, inherit);
+            padding: 10px 22px; border-radius: 999px; cursor: pointer; font-size: 0.9em;
+        }
+        .mic-btn.listening { background: var(--mic-on, rgba(255, 255, 255, 0.12)); animation: k-throb 1.2s ease-in-out infinite; }
+
+        @keyframes k-blink { 50% { opacity: 0; } }
+        @keyframes k-spin { to { transform: rotate(360deg); } }
+        @keyframes k-flicker { from { transform: scale(1, 1) rotate(-2deg); } to { transform: scale(0.92, 1.08) rotate(2deg); } }
+        @keyframes k-smoke { 0% { opacity: 0.8; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-60px) scale(4); } }
+        @keyframes k-throb { 50% { transform: scale(1.05); } }
+        @keyframes k-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes k-pop { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes k-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+        @keyframes k-fade { from { opacity: 0; } to { opacity: 1; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        }
+        /* ---------- end core ---------- */
+        :root {
+            --navy: #0f1b2d;
+            --steel: #1b2b44;
+            --brass: #c9a24a;
+            --brass-light: #f0d38a;
+            --newsprint: #f2ead9;
+            --ink: #1d1a16;
+            --red: #b5432f;
+            --fab-bg: rgba(15, 27, 45, 0.75); --fab-border: rgba(201, 162, 74, 0.4); --fab-fg: var(--brass-light);
+            --lb-font: 'Libre Baskerville', serif; --lb-size: 1.05em; --lb-fg: var(--newsprint);
+            --cake-1a: #34507a; --cake-1b: #1b2b44; --cake-2a: #f2ead9; --cake-2b: #dccca8;
+            --frost-1: #f2ead9; --frost-2: #c9a24a; --candle-a: #f2ead9; --candle-b: #b5432f;
+            --cake-hint: var(--newsprint); --mic-fg: var(--brass-light); --mic-border: rgba(201, 162, 74, 0.5); --mic-on: rgba(201, 162, 74, 0.15);
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--navy); color: var(--newsprint); }
+
+        .btn {
+            background: var(--brass); color: var(--navy); border: none; padding: 15px 38px; font-family: 'Oswald', sans-serif; font-size: 1.15em;
+            letter-spacing: 2px; text-transform: uppercase; cursor: pointer; border-radius: 4px; box-shadow: 0 6px 0 #8c6d27, 0 14px 30px rgba(0, 0, 0, 0.4);
+            transition: transform 0.15s ease, box-shadow 0.15s ease; animation: k-pop 0.9s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #8c6d27, 0 6px 14px rgba(0, 0, 0, 0.4); }
+
+        /* Start: paper boy */
+        .start { background: radial-gradient(ellipse at center, var(--steel), var(--navy) 70%); }
+        .start .stamp {
+            font-family: 'Oswald', sans-serif; letter-spacing: 4px; border: 3px solid var(--red); color: var(--red); padding: 6px 16px; transform: rotate(-6deg);
+            margin-bottom: 26px; font-size: 1.1em; background: rgba(181, 67, 47, 0.08);
+        }
+        .start .paper { font-size: 80px; animation: k-float 3s ease-in-out infinite; margin-bottom: 10px; }
+        .start h1 { font-family: 'Abril Fatface', serif; font-weight: 400; font-size: clamp(2.2em, 9vw, 3.8em); line-height: 1.05; color: var(--brass-light); }
+        .start p { opacity: 0.65; margin: 12px 0 30px; }
+
+        /* Newspaper hero */
+        .paper-wrap { padding: 40px 14px 70px; perspective: 1400px; }
+        .newspaper {
+            max-width: 900px; margin: 0 auto; background: var(--newsprint); color: var(--ink); padding: 22px 22px 30px;
+            box-shadow: 0 40px 90px rgba(0, 0, 0, 0.55); position: relative;
+            background-image: radial-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 1px); background-size: 4px 4px;
+            animation: paperIn 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+        @keyframes paperIn { from { transform: rotate(-540deg) scale(0.1); opacity: 0; } to { transform: rotate(-1deg) scale(1); opacity: 1; } }
+        .masthead { text-align: center; border-bottom: 4px double var(--ink); padding-bottom: 10px; }
+        .masthead .name { font-family: 'Abril Fatface', serif; font-size: clamp(2em, 8.5vw, 4.4em); line-height: 1; letter-spacing: 1px; }
+        .masthead .meta { display: flex; justify-content: space-between; font-family: 'Oswald', sans-serif; font-size: 0.78em; letter-spacing: 1px; text-transform: uppercase; border-top: 1px solid var(--ink); margin-top: 8px; padding-top: 6px; gap: 8px; }
+        .headline { font-family: 'Abril Fatface', serif; font-size: clamp(1.9em, 7.5vw, 3.8em); line-height: 1.02; text-align: center; margin: 18px 0 6px; text-transform: uppercase; }
+        .deck { text-align: center; font-family: 'Libre Baskerville', serif; font-style: italic; margin-bottom: 18px; font-size: 1.02em; }
+        .front { display: grid; grid-template-columns: 1fr; gap: 18px; }
+        .front figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: grayscale(0.85) contrast(1.1); display: block; border: 1px solid var(--ink); }
+        .front figcaption { font-family: 'Libre Baskerville', serif; font-size: 0.78em; font-style: italic; margin-top: 6px; }
+        .columns { font-family: 'Libre Baskerville', serif; font-size: 0.92em; line-height: 1.7; column-gap: 22px; column-rule: 1px solid rgba(0, 0, 0, 0.25); text-align: justify; }
+        .columns p { margin-bottom: 10px; }
+        .columns p:first-child::first-letter { font-family: 'Abril Fatface', serif; float: left; font-size: 3.4em; line-height: 0.85; padding: 4px 6px 0 0; }
+        @media (min-width: 760px) { .front { grid-template-columns: 1.1fr 1fr; } .columns { column-count: 2; } }
+        .ticker { margin-top: 18px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); overflow: hidden; white-space: nowrap; font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 1px; padding: 6px 0; }
+        .ticker span { display: inline-block; padding-left: 100%; animation: ticker 28s linear infinite; }
+        @keyframes ticker { to { transform: translateX(-100%); } }
+
+        .section { max-width: 1000px; margin: 0 auto; padding: 80px 18px; text-align: center; }
+        .kick { font-family: 'Oswald', sans-serif; letter-spacing: 4px; text-transform: uppercase; color: var(--brass); font-size: 0.95em; }
+        .title { font-family: 'Abril Fatface', serif; font-weight: 400; font-size: clamp(2em, 7vw, 3.2em); line-height: 1.1; margin: 6px 0 10px; color: var(--newsprint); }
+        .sub { opacity: 0.65; margin-bottom: 38px; }
+
+        /* Medals */
+        .medals { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; }
+        .medal {
+            background: var(--steel); border: 1px solid rgba(201, 162, 74, 0.25); border-radius: 14px; padding: 0 16px 22px; cursor: pointer; color: inherit;
+            display: flex; flex-direction: column; align-items: center; min-height: 250px; transition: transform 0.3s ease, border-color 0.3s;
+        }
+        .medal:hover { transform: translateY(-4px); border-color: var(--brass); }
+        .ribbon { width: 46px; height: 70px; background: linear-gradient(90deg, var(--red) 0 33%, var(--newsprint) 33% 66%, var(--navy) 66%); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); transform: translateY(-120px); transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .coin {
+            width: 92px; height: 92px; border-radius: 50%; margin-top: -10px; display: flex; align-items: center; justify-content: center; font-size: 40px;
+            background: radial-gradient(circle at 35% 30%, #ffe9a8, var(--brass) 55%, #8c6d27); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 0 0 5px rgba(255, 255, 255, 0.2);
+            transform: scale(0) rotateY(0); transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .medal .q { margin-top: -50px; font-family: 'Oswald', sans-serif; font-size: 2.6em; color: var(--brass); transition: opacity 0.3s; }
+        .medal .m-title { font-family: 'Oswald', sans-serif; font-size: 1.1em; letter-spacing: 1px; text-transform: uppercase; margin-top: 14px; color: var(--brass-light); opacity: 0; transition: opacity 0.5s 0.5s; }
+        .medal .m-why { font-size: 0.9em; line-height: 1.5; opacity: 0; margin-top: 6px; transition: opacity 0.5s 0.7s; }
+        .medal .tap { margin-top: auto; font-size: 0.8em; opacity: 0.6; }
+        .medal.awarded .ribbon { transform: none; }
+        .medal.awarded .coin { transform: scale(1) rotateY(720deg); }
+        .medal.awarded .q, .medal.awarded .tap { display: none; }
+        .medal.awarded .m-title, .medal.awarded .m-why { opacity: 1; }
+
+        /* Lessons timeline */
+        .lessons { max-width: 640px; margin: 0 auto; text-align: left; position: relative; }
+        .lessons::before { content: ''; position: absolute; left: 22px; top: 0; bottom: 0; width: 2px; background: linear-gradient(var(--brass), transparent); }
+        .lesson { position: relative; padding: 0 0 30px 64px; }
+        .lesson .n { position: absolute; left: 0; top: 0; width: 46px; height: 46px; border-radius: 50%; background: var(--navy); border: 2px solid var(--brass); display: flex; align-items: center; justify-content: center; font-family: 'Oswald', sans-serif; color: var(--brass-light); }
+        .lesson blockquote { font-family: 'Libre Baskerville', serif; font-size: 1.15em; font-style: italic; line-height: 1.5; color: var(--brass-light); }
+        .lesson p { margin-top: 6px; opacity: 0.75; line-height: 1.6; }
+
+        /* Letter */
+        .letter { max-width: 680px; margin: 0 auto; background: var(--newsprint); color: var(--ink); padding: 40px 30px; text-align: left; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45); position: relative; }
+        .letter::before { content: 'SURAT KHABAR PEMBACA'; position: absolute; top: -14px; left: 24px; background: var(--red); color: #fff; font-family: 'Oswald', sans-serif; letter-spacing: 2px; padding: 4px 12px; font-size: 0.8em; }
+        .letter p { font-family: 'Libre Baskerville', serif; line-height: 1.9; margin-bottom: 14px; }
+        .letter .greet { font-family: 'Abril Fatface', serif; font-size: 1.6em; margin-bottom: 12px; }
+        .letter .sign { text-align: right; font-style: italic; font-family: 'Libre Baskerville', serif; margin-top: 18px; }
+
+        /* Clippings */
+        .clips { display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; }
+        .clip { width: calc(50% - 11px); max-width: 300px; background: var(--newsprint); color: var(--ink); padding: 10px 10px 14px; cursor: zoom-in; transform: rotate(var(--r)); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45); clip-path: polygon(0 2%, 6% 0, 14% 2%, 24% 0, 38% 1%, 52% 0, 66% 2%, 80% 0, 92% 1%, 100% 0, 99% 50%, 100% 100%, 88% 98%, 72% 100%, 58% 98%, 42% 100%, 28% 98%, 12% 100%, 0 98%, 1% 50%); }
+        .clip.reveal { transform: translateY(36px) rotate(var(--r)); }
+        .clip.reveal.in { transform: rotate(var(--r)); }
+        .clip img { width: 100%; aspect-ratio: 1; object-fit: cover; filter: grayscale(0.6) sepia(0.2); display: block; }
+        .clip figcaption { font-family: 'Libre Baskerville', serif; font-size: 0.85em; margin-top: 8px; font-style: italic; }
+        @media (min-width: 820px) { .clip { width: calc(33.33% - 15px); } }
+
+        .finale { display: none; padding: 80px 18px; }
+        .finale.show { display: block; }
+        .finale .box { max-width: 560px; margin: 0 auto; text-align: center; border: 2px solid var(--brass); padding: 44px 26px; position: relative; animation: k-pop 1s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+        .finale .box::before { content: '★ ★ ★'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--navy); color: var(--brass); padding: 0 12px; letter-spacing: 6px; }
+        .finale h2 { font-family: 'Abril Fatface', serif; font-weight: 400; font-size: clamp(2em, 8vw, 3em); color: var(--brass-light); margin-bottom: 12px; }
+        .finale p { line-height: 1.8; opacity: 0.85; }
+        .finale .sig { font-family: 'Libre Baskerville', serif; font-style: italic; margin-top: 16px; color: var(--brass); }
+        .finale .btn { margin-top: 24px; font-size: 1em; padding: 12px 28px; }
+        footer { text-align: center; padding: 30px 18px 70px; font-size: 0.85em; opacity: 0.45; }
+    </style>
+</head>
+<body class="locked">
+    <section class="screen start" id="startScreen">
+        <div class="stamp">EDISI KHAS</div>
+        <div class="paper">🗞️</div>
+        <h1>Berita Tergempar<br>Untuk <span data-fill="name"></span>!</h1>
+        <p>🔊 Pasang volume — surat khabar baru sampai</p>
+        <button class="btn" id="startBtn">Baca Berita</button>
+    </section>
+
+    <main id="main">
+        <div class="paper-wrap">
+            <article class="newspaper" data-nosparkle>
+                <div class="masthead">
+                    <div class="name" data-fill="paperName"></div>
+                    <div class="meta"><span id="todayDate"></span><span>Edisi Hari Jadi</span><span>Percuma • Tak Ternilai</span></div>
+                </div>
+                <h1 class="headline" data-fill="headline"></h1>
+                <p class="deck" data-fill="deck"></p>
+                <div class="front">
+                    <figure><img data-src="heroPhoto" alt=""><figcaption data-fill="heroCaption"></figcaption></figure>
+                    <div class="columns" id="story"></div>
+                </div>
+                <div class="ticker"><span id="ticker"></span></div>
+            </article>
+        </div>
+
+        <section class="section">
+            <div class="kick reveal">Majlis Anugerah Keluarga</div>
+            <h2 class="title reveal">Pingat Kehormatan <span data-fill="name"></span> 🎖️</h2>
+            <p class="sub reveal">Tekan setiap kotak untuk sematkan pingat</p>
+            <div class="medals" id="medals"></div>
+        </section>
+
+        <section class="section">
+            <div class="kick reveal">kata-kata keramat</div>
+            <h2 class="title reveal">Pesanan <span data-fill="name"></span> yang kami ingat</h2>
+            <div class="lessons" id="lessons" style="margin-top:36px"></div>
+        </section>
+
+        <section class="section">
+            <div class="kick reveal">ruangan pembaca</div>
+            <h2 class="title reveal">Sepucuk surat untuk <span data-fill="name"></span></h2>
+            <article class="letter reveal" style="margin-top:30px">
+                <div class="greet"><span data-fill="name"></span>,</div>
+                <div id="letterBody"></div>
+                <div class="sign">— <span data-fill="sender"></span></div>
+            </article>
+        </section>
+
+        <section class="section">
+            <div class="kick reveal">arkib keluarga</div>
+            <h2 class="title reveal">Keratan Akhbar Lama 📎</h2>
+            <p class="sub reveal">Tekan gambar untuk tengok besar</p>
+            <div class="clips" id="clips"></div>
+        </section>
+
+        <section class="section">
+            <div class="kick reveal">acara penutup</div>
+            <h2 class="title reveal">Tiup lilin, <span data-fill="name"></span> 🎂</h2>
+            <p class="sub reveal">Buat hajat dulu, baru tiup</p>
+            <div class="reveal" id="cake"></div>
+        </section>
+
+        <section class="finale" id="finale">
+            <div class="box">
+                <h2>Hero kami selamanya</h2>
+                <p data-fill="finaleText"></p>
+                <div class="sig">— <span data-fill="sender"></span></div>
+                <button class="btn" id="replayBtn">Sambut lagi 🎉</button>
+            </div>
+        </section>
+        <footer>Dicetak dengan penuh hormat untuk <span data-fill="name"></span> ★</footer>
+    </main>
+
+    <script>
+        /* =========================================================
+           ✏️  EDIT SINI — nama, mesej, gambar & lagu
+           ========================================================= */
+        const CONFIG = {
+            name: 'Ayah',                                   // Ayah / Abah / Papa / Walid / Bapak
+            sender: 'Anak-anak Ayah',
+            pageTitle: 'Selamat Hari Jadi Ayah 🎖️',
+            paperName: 'Akhbar Keluarga',                   // nama surat khabar
+            headline: 'Ayah Genap Setahun Lagi Hebat!',
+            deck: 'Seluruh keluarga dilaporkan gembira; kek dijangka habis sebelum Maghrib',
+            heroPhoto: 'media/photo-1.svg',
+            heroCaption: 'GAMBAR FAIL: Ayah ketika menjalankan tugas rasmi sebagai ketua keluarga.',
+            finaleText: 'Terima kasih sebab jadi tiang rumah kita. Semua yang Ayah buat — dalam diam, dalam penat — kami nampak dan kami hargai. Selamat hari jadi, Ayah. ❤️',
+            youtubeId: 'SRmSoTgOXiQ'                        // ID lagu YouTube — kosongkan '' kalau tak nak muzik
+        };
+
+        // Berita muka depan (setiap item satu perenggan)
+        const STORY = [
+            'RUMAH KITA — Satu sambutan meriah diadakan hari ini bagi meraikan hari lahir seorang lelaki yang dikenali ramai sebagai pemandu tak bergaji, juruteknik serba boleh dan bank bergerak keluarga.',
+            'Menurut sumber terdekat, beliau masih mampu membaiki apa sahaja di rumah dengan hanya menggunakan pita pelekat dan sebatang pemutar skru, satu kemahiran yang masih belum dapat dijelaskan oleh pakar.',
+            'Anak-anak beliau ketika ditemui menyatakan rasa syukur dan bangga. "Ayah tak banyak cakap, tapi semua yang dia buat untuk kami," kata seorang daripadanya sambil menahan sebak.',
+            'Sambutan dijangka berakhir dengan sesi makan besar dan tidur petang, seperti yang diamalkan beliau sejak sekian lama.'
+        ];
+        const TICKER = 'TERKINI: Ayah dinobatkan Ayah Terbaik Dunia buat tahun ke-berapa entah • Alat kawalan TV kekal di bawah kawalan beliau • Lawak hambar Ayah masih mendapat sambutan hangat •';
+
+        // Pingat: e = emoji, t = gelaran, w = sebab
+        const MEDALS = [
+            { e: '🚗', t: 'Pemandu Terbaik', w: 'Hantar & ambil kami ke mana-mana, tak pernah merungut.' },
+            { e: '🔧', t: 'Juruteknik Utama', w: 'Semua benda rosak di rumah, Ayah boleh baiki.' },
+            { e: '🍳', t: 'Chef Nasi Goreng', w: 'Resepi rahsia yang tak pernah gagal.' },
+            { e: '💪', t: 'Pelindung Keluarga', w: 'Sentiasa jadi benteng paling kuat untuk kami.' }
+        ];
+
+        // Pesanan ayah: q = kata-kata, t = maksudnya pada kita
+        const LESSONS = [
+            { q: '"Jangan tinggal solat."', t: 'Pesan paling ringkas, tapi paling penting.' },
+            { q: '"Buat kerja biar sampai habis."', t: 'Sebab tu kami tak mudah putus asa.' },
+            { q: '"Duit boleh cari, maruah jangan jual."', t: 'Prinsip yang kami pegang sampai sekarang.' },
+            { q: '"Dah makan?"', t: 'Cara Ayah cakap "Ayah sayang kau".' }
+        ];
+
+        const LETTER = [
+            'Selamat hari jadi. Kami jarang cakap benda-benda macam ni depan Ayah, jadi biar kami tulis.',
+            'Terima kasih untuk semua pengorbanan yang Ayah tak pernah sebut. Kerja keras Ayah, penat Ayah, risau Ayah — semuanya untuk kami.',
+            'Kami bangga jadi anak Ayah. Semoga Ayah sentiasa sihat, panjang umur dan bahagia. Kami sayang Ayah.'
+        ];
+
+        const PHOTOS = [
+            { src: 'media/photo-1.svg', cap: 'Ayah zaman muda — hensem rupanya.' },
+            { src: 'media/photo-2.svg', cap: 'Percutian keluarga, Ayah pegang peta.' },
+            { src: 'media/photo-3.svg', cap: 'Bila Ayah senyum, semua jadi ok.' }
+        ];
+
+        const THEME = { confetti: ['#c9a24a', '#f0d38a', '#f2ead9', '#b5432f', '#4a6a99'], glyphs: ['⭐', '✨', '🎖️'], ambientEvery: 30 };
+        /* ======================= tamat bahagian edit ======================= */
+
+        /* =====================================================================
+           CORE — kesan, muzik, galeri, kek (tak perlu ubah bahagian ni)
+           ===================================================================== */
+        const $ = (id) => document.getElementById(id);
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const rand = (a, b) => a + Math.random() * (b - a);
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // data-fill="key" → teks dari CONFIG, data-src / data-bg → gambar dari CONFIG
+        function fillAll(root = document) {
+            root.querySelectorAll('[data-fill]').forEach((el) => { const v = CONFIG[el.dataset.fill]; el.textContent = v == null ? '' : v; });
+            root.querySelectorAll('[data-src]').forEach((el) => { el.src = CONFIG[el.dataset.src] || ''; });
+            root.querySelectorAll('[data-bg]').forEach((el) => { el.style.backgroundImage = `url("${CONFIG[el.dataset.bg] || ''}")`; });
+        }
+        fillAll();
+        if (CONFIG.pageTitle) document.title = CONFIG.pageTitle;
+
+        /* ---------- Particles ---------- */
+        const FX = (() => {
+            const cv = document.createElement('canvas');
+            cv.id = 'fx';
+            document.body.prepend(cv);
+            const ctx = cv.getContext('2d');
+            const DPR = Math.min(window.devicePixelRatio || 1, 2);
+            const ps = [];
+            const COLORS = THEME.confetti;
+            const GLYPHS = THEME.glyphs || [];
+            let W = 0, H = 0, ambient = false, frame = 0;
+
+            function resize() {
+                W = window.innerWidth; H = window.innerHeight;
+                cv.width = W * DPR; cv.height = H * DPR;
+                ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                ctx.textAlign = 'center';
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            function piece(x, y, vx, vy, max) {
+                ps.push({ k: 'c', x, y, vx, vy, w: rand(6, 12), h: rand(4, 8), c: pick(COLORS), r: rand(0, 3), vr: rand(-0.15, 0.15), life: 0, max });
+            }
+            function burst(x, y, n = 50, p = 8) {
+                for (let i = 0; i < n; i++) { const a = rand(0, Math.PI * 2), s = rand(2, p + 2); piece(x, y, Math.cos(a) * s, Math.sin(a) * s - 4, rand(140, 200)); }
+            }
+            function rain(n = 140) {
+                for (let i = 0; i < n; i++) piece(rand(0, W), -20 - rand(0, H * 0.6), rand(-1, 1), rand(2, 5), 420);
+            }
+            function firework(x, y) {
+                const c = pick(COLORS);
+                for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2, s = rand(3, 6); ps.push({ k: 's', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, c, life: 0, max: rand(70, 90) }); }
+            }
+            function emoji(x, y, n = 8, glyphs = GLYPHS) {
+                if (!glyphs.length) return;
+                for (let i = 0; i < n; i++) ps.push({ k: 'e', x, y, vx: rand(-3, 3), vy: rand(-8, -3), g: pick(glyphs), size: rand(18, 32), life: 0, max: 90 });
+            }
+            function spawnAmbient() {
+                if (!GLYPHS.length) return;
+                ps.push({ k: 'a', x: rand(0, W), y: H + 30, vx: rand(-0.15, 0.15), vy: -rand(0.35, 0.95), size: rand(12, 26), g: pick(GLYPHS), sway: rand(0, 6.28), alpha: rand(0.3, 0.7) });
+            }
+            function celebrate(n = 8) {
+                rain(180);
+                let i = 0;
+                const t = setInterval(() => { firework(W * rand(0.15, 0.85), H * rand(0.15, 0.45)); if (++i >= n) clearInterval(t); }, 320);
+            }
+            function tick() {
+                frame++;
+                ctx.clearRect(0, 0, W, H);
+                if (ambient && !reduceMotion && frame % (THEME.ambientEvery || 22) === 0 && ps.length < 260) spawnAmbient();
+                for (let i = ps.length - 1; i >= 0; i--) {
+                    const p = ps[i];
+                    p.life = (p.life || 0) + 1;
+                    if (p.k === 'a') {
+                        p.sway += 0.02; p.x += p.vx + Math.sin(p.sway) * 0.4; p.y += p.vy;
+                        ctx.globalAlpha = p.alpha * Math.min(1, p.y / (H * 0.25));
+                        ctx.font = p.size + 'px serif'; ctx.fillText(p.g, p.x, p.y);
+                        if (p.y < -40) ps.splice(i, 1);
+                    } else if (p.k === 'c') {
+                        p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.18;
+                        p.x += p.vx + Math.sin(p.life * 0.1) * 0.6; p.y += p.vy; p.r += p.vr;
+                        ctx.globalAlpha = Math.max(0, 1 - p.life / p.max);
+                        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+                        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.life * 0.15)) + 1);
+                        ctx.restore();
+                        if (p.life > p.max || p.y > H + 40) ps.splice(i, 1);
+                    } else if (p.k === 's') {
+                        p.vx *= 0.96; p.vy = p.vy * 0.96 + 0.05; p.x += p.vx; p.y += p.vy;
+                        ctx.globalAlpha = Math.max(0, 1 - p.life / p.max); ctx.fillStyle = p.c;
+                        ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill();
+                        if (p.life > p.max) ps.splice(i, 1);
+                    } else if (p.k === 'e') {
+                        p.vy += 0.18; p.x += p.vx; p.y += p.vy;
+                        ctx.globalAlpha = Math.max(0, 1 - p.life / p.max);
+                        ctx.font = p.size + 'px serif'; ctx.fillText(p.g, p.x, p.y);
+                        if (p.life > p.max) ps.splice(i, 1);
+                    }
+                }
+                ctx.globalAlpha = 1;
+                requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+            return { burst, rain, firework, emoji, celebrate, ambient: (v) => { ambient = v; }, size: () => ({ W, H }) };
+        })();
+
+        /* ---------- Sound (Web Audio, no files needed) ---------- */
+        let audioCtx = null;
+        function beep(freq = 800, dur = 0.05, type = 'square', vol = 0.06, when = 0) {
+            if (!audioCtx) return;
+            const t = audioCtx.currentTime + when;
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = type; o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+        }
+        function chime(notes = [523, 659, 784, 1047], type = 'triangle', gap = 0.09) { notes.forEach((f, i) => beep(f, 0.22, type, 0.08, i * gap)); }
+        function popSound() { beep(rand(380, 520), 0.09, 'triangle', 0.16); beep(rand(1100, 1400), 0.05, 'sine', 0.06, 0.02); }
+        function typeClick() {
+            const kb = $('keyboardAudio');
+            if (kb) { const c = kb.cloneNode(); c.volume = 0.7; c.play().catch(() => {}); }
+            else beep(rand(760, 900), 0.04, 'square', 0.035);
+        }
+        function typeText(el, text, speed = 60, sound = true) {
+            return new Promise((resolve) => {
+                const chars = Array.from(text);
+                let i = 0;
+                el.classList.add('caret');
+                const step = () => {
+                    if (i >= chars.length) { el.classList.remove('caret'); resolve(); return; }
+                    el.textContent += chars[i];
+                    if (sound && chars[i] !== ' ') typeClick();
+                    i++;
+                    setTimeout(step, speed + Math.random() * 40);
+                };
+                step();
+            });
+        }
+
+        /* ---------- Floating buttons ---------- */
+        document.body.insertAdjacentHTML('beforeend',
+            '<button class="fab music-fab" id="musicFab" aria-label="Muzik"><span>🎵</span></button>' +
+            '<button class="fab top-fab" id="topFab" aria-label="Ke atas">⬆</button>');
+
+        /* ---------- YouTube background music ---------- */
+        let started = false;
+        const Music = (() => {
+            const id = CONFIG.youtubeId;
+            let yt = null, ready = false, wanted = false, playing = false;
+            if (id) {
+                const s = document.createElement('script');
+                s.src = 'https://www.youtube.com/iframe_api';
+                document.head.appendChild(s);
+            }
+            window.onYouTubeIframeAPIReady = () => { if (started) prepare(); };
+            function updateFab() {
+                $('musicFab').classList.toggle('playing', playing);
+                $('musicFab').querySelector('span').textContent = playing ? '🎵' : '🔇';
+            }
+            function prepare() {
+                if (yt || !id || !window.YT || !window.YT.Player) return;
+                const holder = document.createElement('div');
+                holder.id = 'ytHolder';
+                document.body.appendChild(holder);
+                const vars = { autoplay: 0, controls: 0, playsinline: 1, rel: 0, loop: 1, playlist: id };
+                if (location.protocol.startsWith('http')) vars.origin = location.origin;
+                yt = new YT.Player('ytHolder', {
+                    videoId: id, playerVars: vars,
+                    events: {
+                        onReady: () => { ready = true; if (wanted) play(); },
+                        onStateChange: (e) => { playing = e.data === YT.PlayerState.PLAYING; updateFab(); }
+                    }
+                });
+            }
+            function play() { wanted = true; prepare(); if (!ready) return; yt.unMute(); yt.setVolume(70); yt.playVideo(); }
+            function pause() { wanted = false; if (ready) yt.pauseVideo(); }
+            $('musicFab').addEventListener('click', () => { playing ? pause() : play(); });
+            return { prepare, play, pause };
+        })();
+
+        // Call from the first button the visitor taps (browsers only allow sound after a tap)
+        async function unlockAudio() {
+            started = true;
+            const kb = $('keyboardAudio');
+            if (kb) kb.play().then(() => { kb.pause(); kb.currentTime = 0; }).catch(() => {});
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                await audioCtx.resume();
+            } catch (e) { audioCtx = null; }
+            Music.prepare();
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('gone', s.id !== id));
+        }
+
+        let revealIO = null;
+        function observeReveals() {
+            if (!revealIO) {
+                revealIO = new IntersectionObserver((entries) => {
+                    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); revealIO.unobserve(en.target); } });
+                }, { threshold: 0.15 });
+            }
+            document.querySelectorAll('.reveal:not(.in)').forEach((el) => revealIO.observe(el));
+        }
+        // Run fn once, the first time el scrolls into view
+        function whenVisible(el, fn, threshold = 0.35) {
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach((en) => { if (en.isIntersecting) { io.disconnect(); fn(el); } });
+            }, { threshold });
+            io.observe(el);
+        }
+
+        function enterMain(opts = {}) {
+            Music.play();
+            document.querySelectorAll('.screen').forEach((s) => s.classList.add('gone'));
+            document.body.classList.remove('locked');
+            $('main').classList.add('show');
+            if (CONFIG.youtubeId) $('musicFab').classList.add('show');
+            FX.ambient(true);
+            window.scrollTo(0, 0);
+            if (opts.celebrate !== false) setTimeout(() => FX.celebrate(opts.fireworks || 4), 250);
+            observeReveals();
+        }
+
+        window.addEventListener('scroll', () => {
+            const y = window.scrollY;
+            $('topFab').classList.toggle('show', y > 500);
+            if (!reduceMotion) document.querySelectorAll('[data-parallax]').forEach((el) => {
+                el.style.transform = `translateY(${y * parseFloat(el.dataset.parallax)}px)`;
+            });
+        }, { passive: true });
+        $('topFab').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        // Tap on empty space → small confetti pop
+        document.addEventListener('click', (e) => {
+            if (!$('main').classList.contains('show')) return;
+            if (e.target.closest('button, a, input, label, select, video, .lightbox, [data-nosparkle]')) return;
+            FX.burst(e.clientX, e.clientY, 12, 4);
+        });
+
+        /* ---------- Lightbox ---------- */
+        const Lightbox = (() => {
+            let list = [], idx = 0, box, img, cap, touchX = null;
+            function build() {
+                box = document.createElement('div');
+                box.className = 'lightbox';
+                box.setAttribute('aria-hidden', 'true');
+                box.innerHTML = '<button class="lb-btn lb-close" aria-label="Tutup">✕</button><button class="lb-btn lb-prev" aria-label="Sebelum">‹</button><img alt=""><p></p><button class="lb-btn lb-next" aria-label="Seterusnya">›</button>';
+                document.body.appendChild(box);
+                img = box.querySelector('img'); cap = box.querySelector('p');
+                box.querySelector('.lb-close').onclick = close;
+                box.querySelector('.lb-prev').onclick = () => show(idx - 1);
+                box.querySelector('.lb-next').onclick = () => show(idx + 1);
+                box.addEventListener('click', (e) => { if (e.target === box) close(); });
+                box.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+                box.addEventListener('touchend', (e) => {
+                    if (touchX === null) return;
+                    const dx = e.changedTouches[0].clientX - touchX;
+                    if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
+                    touchX = null;
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (!box.classList.contains('show')) return;
+                    if (e.key === 'Escape') close();
+                    if (e.key === 'ArrowLeft') show(idx - 1);
+                    if (e.key === 'ArrowRight') show(idx + 1);
+                });
+            }
+            function show(i) {
+                idx = (i + list.length) % list.length;
+                const p = list[idx];
+                img.style.opacity = '0';
+                const pre = new Image();
+                pre.onload = pre.onerror = () => { img.src = p.src; img.alt = p.cap || ''; cap.textContent = p.cap || ''; img.style.opacity = '1'; };
+                pre.src = p.src;
+                const multi = list.length > 1;
+                box.querySelector('.lb-prev').style.display = multi ? '' : 'none';
+                box.querySelector('.lb-next').style.display = multi ? '' : 'none';
+            }
+            function open(l, i) { if (!box) build(); list = l; show(i); box.classList.add('show'); document.body.classList.add('locked'); }
+            function close() { box.classList.remove('show'); document.body.classList.remove('locked'); }
+            return { open, close };
+        })();
+
+        /* ---------- Cake with candles (tap or blow into mic) ---------- */
+        function mountCake(stage, opts = {}) {
+            const n = Math.max(1, Math.min(opts.candles || 3, 9));
+            const T = Object.assign({
+                hint: 'Tekan setiap lilin untuk tiup 🕯️',
+                left: (k) => `Lagi ${k} lilin! 🕯️`,
+                done: 'Yeayyy! Semoga semua hajat tercapai 🎉',
+                mic: '🎤 atau tiup betul-betul guna mic',
+                micOn: '🎤 Tiup sekarang! (tekan untuk berhenti)',
+                micFail: 'Mic tak boleh guna, tekan lilin je ye 🕯️'
+            }, opts.text || {});
+            stage.classList.add('cake-stage');
+            stage.innerHTML = `
+                <div class="cake">
+                    <div class="plate"></div>
+                    <div class="layer layer-1"><div class="sprinkles"></div><div class="cake-label"></div></div>
+                    <div class="layer layer-2"></div>
+                    <div class="candles"></div>
+                </div>
+                <p class="cake-hint"></p>
+                <button class="mic-btn" type="button"></button>`;
+            const q = (s) => stage.querySelector(s);
+            const hint = q('.cake-hint'), mic = q('.mic-btn');
+            hint.textContent = T.hint; mic.textContent = T.mic;
+            if (opts.label) q('.cake-label').textContent = opts.label;
+            const sprColors = opts.sprinkles || THEME.confetti;
+            for (let i = 0; i < (opts.label ? 14 : 26); i++) {
+                const s = document.createElement('div');
+                s.className = 'sprinkle';
+                s.style.cssText = `left:${rand(5, 95)}%;top:${rand(30, 90)}%;background:${sprColors[i % sprColors.length]};transform:rotate(${rand(0, 180)}deg)`;
+                q('.sprinkles').appendChild(s);
+            }
+            const box = q('.candles');
+            box.style.gap = (n <= 1 ? 0 : Math.min(30, Math.floor((176 - n * 14) / (n - 1)))) + 'px';
+            let left = n;
+            for (let i = 0; i < n; i++) {
+                const c = document.createElement('div');
+                c.className = 'candle';
+                c.innerHTML = '<div class="flame"></div><div class="smoke"></div>';
+                c.addEventListener('click', () => blow(c));
+                box.appendChild(c);
+            }
+            function blow(c) {
+                if (!c || c.classList.contains('out')) return;
+                c.classList.add('out');
+                beep(rand(300, 420), 0.25, 'sine', 0.05);
+                left--;
+                if (left === 0) done(); else hint.textContent = T.left(left);
+            }
+            function done() {
+                stopMic();
+                hint.textContent = T.done;
+                mic.style.display = 'none';
+                chime([523, 659, 784, 1047, 1319]);
+                FX.celebrate(9);
+                if (opts.onDone) setTimeout(opts.onDone, 2200);
+            }
+            let stream = null, raf = null;
+            mic.addEventListener('click', async () => {
+                if (stream) { stopMic(); return; }
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    const ac = audioCtx || (audioCtx = new (window.AudioContext || window.webkitAudioContext)());
+                    await ac.resume();
+                    const an = ac.createAnalyser();
+                    an.fftSize = 512;
+                    ac.createMediaStreamSource(stream).connect(an);
+                    const data = new Uint8Array(an.fftSize);
+                    let loud = 0;
+                    mic.classList.add('listening'); mic.textContent = T.micOn;
+                    const listen = () => {
+                        an.getByteTimeDomainData(data);
+                        let sum = 0;
+                        for (const v of data) { const d = (v - 128) / 128; sum += d * d; }
+                        loud = Math.sqrt(sum / data.length) > 0.18 ? loud + 1 : 0;
+                        if (loud > 6) { loud = 0; blow(box.querySelector('.candle:not(.out)')); }
+                        if (stream) raf = requestAnimationFrame(listen);
+                    };
+                    listen();
+                } catch (e) { mic.textContent = T.micFail; stream = null; }
+            });
+            function stopMic() {
+                if (!stream) return;
+                stream.getTracks().forEach((t) => t.stop());
+                stream = null; cancelAnimationFrame(raf);
+                mic.classList.remove('listening'); mic.textContent = T.mic;
+            }
+        }
+        /* ============================ end core ============================ */
+
+        $('todayDate').textContent = new Date().toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        STORY.forEach((t) => { const p = document.createElement('p'); p.textContent = t; $('story').appendChild(p); });
+        $('ticker').textContent = (TICKER + ' ').repeat(2);
+
+        $('startBtn').addEventListener('click', async () => {
+            await unlockAudio();
+            chime([392, 523, 659, 784], 'square', 0.12);
+            enterMain({ fireworks: 5 });
+        });
+
+        MEDALS.forEach((m, i) => {
+            const b = document.createElement('button');
+            b.className = 'medal reveal';
+            b.style.transitionDelay = (i * 0.08) + 's';
+            b.innerHTML = '<div class="ribbon"></div><div class="coin"></div><div class="q">?</div><div class="m-title"></div><div class="m-why"></div><div class="tap">tekan untuk anugerah</div>';
+            b.querySelector('.coin').textContent = m.e;
+            b.querySelector('.m-title').textContent = m.t;
+            b.querySelector('.m-why').textContent = m.w;
+            b.addEventListener('click', (e) => {
+                if (b.classList.contains('awarded')) return;
+                b.classList.add('awarded');
+                chime([523, 784, 1047], 'triangle');
+                FX.burst(e.clientX, e.clientY, 40, 7);
+            });
+            $('medals').appendChild(b);
+        });
+
+        LESSONS.forEach((l, i) => {
+            const d = document.createElement('div');
+            d.className = 'lesson reveal';
+            d.innerHTML = '<div class="n"></div><blockquote></blockquote><p></p>';
+            d.querySelector('.n').textContent = String(i + 1).padStart(2, '0');
+            d.querySelector('blockquote').textContent = l.q;
+            d.querySelector('p').textContent = l.t;
+            $('lessons').appendChild(d);
+        });
+
+        LETTER.forEach((t) => { const p = document.createElement('p'); p.textContent = t; $('letterBody').appendChild(p); });
+
+        PHOTOS.forEach((p, i) => {
+            const fig = document.createElement('figure');
+            fig.className = 'clip reveal';
+            fig.style.setProperty('--r', ((i % 2 ? 1 : -1) * rand(1, 3)).toFixed(1) + 'deg');
+            fig.innerHTML = '<img loading="lazy" alt=""><figcaption></figcaption>';
+            fig.querySelector('img').src = p.src;
+            fig.querySelector('figcaption').textContent = p.cap;
+            fig.addEventListener('click', () => Lightbox.open(PHOTOS, i));
+            $('clips').appendChild(fig);
+        });
+
+        mountCake($('cake'), {
+            candles: 3,
+            text: { done: 'Mantap! Hajat Ayah dah sampai 🎉' },
+            onDone: () => { $('finale').classList.add('show'); $('finale').scrollIntoView({ behavior: 'smooth' }); }
+        });
+        $('replayBtn').addEventListener('click', () => FX.celebrate(6));
+    </script>
+</body>
+</html>

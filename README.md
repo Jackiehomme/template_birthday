@@ -24,3 +24,21 @@ Upload satu folder ni ke **Netlify Drop** (app.netlify.com/drop), **GitHub Pages
 
 > Fungsi tiup lilin guna mic hanya berfungsi bila website dibuka melalui `https://`.
 # template_birthday
+
+## 🎁 9 template lain (keluarga, kawan & rakan sekerja)
+
+Dalam folder [`templates/`](templates/) — buka `templates/index.html` untuk pratonton semua.
+
+| Folder | Untuk | Ciri utama |
+|---|---|---|
+| [`mak/`](templates/mak/) | Mak · Ibu · Mama | Kuntum bunga mekar jadi ucapan terima kasih, surat, album, doa |
+| [`ayah/`](templates/ayah/) | Ayah · Abah · Papa | Muka depan surat khabar keluarga, pingat kehormatan, pesanan ayah |
+| [`bestie/`](templates/bestie/) | Kawan baik | Group chat, kuiz "kenal aku tak?", dinding sebab, photo booth |
+| [`adik-beradik/`](templates/adik-beradik/) | Adik · Abang · Kakak | Game arked LEVEL UP, stats, achievement, dialog RPG |
+| [`budak/`](templates/budak/) | Kanak-kanak | Pecahkan belon untuk kejutan, lilin ikut umur |
+| [`atuk-nenek/`](templates/atuk-nenek/) | Atuk · Nenek | Tulisan besar (A−/A+), ucapan cucu, album sepia, doa |
+| [`rakan-sekerja/`](templates/rakan-sekerja/) | Bos · rakan pejabat | Kad terbuka, statistik kelakar, sticky-note dari pasukan |
+| [`milestone/`](templates/milestone/) | 18/21/30/40/50/60 | Hitam & emas, kiraan umur, garis masa, "dulu vs kini" |
+| [`sahabat-jauh/`](templates/sahabat-jauh/) | Kawan di luar negara | Airmail, kapal terbang, kiraan detik jumpa, poskad |
+
+Cara edit sama: buka `index.html` dalam folder template, ubah bahagian **`✏️ EDIT SINI`**, dan letak gambar dalam `media/` (gambar contoh `.svg` boleh diganti dengan `.jpg`/`.png`).
