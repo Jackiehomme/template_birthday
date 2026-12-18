@@ -2,43 +2,137 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2233">
 <title>Pilih Template — Birthday Surprise</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Poppins,Arial,sans-serif;background:linear-gradient(145deg,#ff9a6b,#e86a8a 50%,#9b59b6) fixed;color:#fff;min-height:100vh;padding:40px 16px 60px}
-  h1{text-align:center;font-size:2rem}
-  .lead{text-align:center;opacity:.9;margin:8px 0 30px}
-  .grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-  a.card{display:block;text-decoration:none;color:#2b2233;background:#fff;border-radius:20px;padding:20px;box-shadow:0 14px 34px rgba(0,0,0,.18);transition:transform .2s}
-  a.card:hover{transform:translateY(-4px)}
-  .sw{height:10px;border-radius:999px;margin-bottom:14px}
-  .e{font-size:34px}
-  h2{font-size:1.15rem;margin:6px 0 2px}
-  .for{font-size:.85rem;color:#8a7a90;margin-bottom:8px}
-  p{font-size:.92rem;line-height:1.5}
-  code{background:#f3eef5;padding:1px 6px;border-radius:6px;font-size:.85em}
-  .how{max-width:1000px;margin:34px auto 0;background:rgba(255,255,255,.14);border-radius:20px;padding:20px 22px;line-height:1.7}
-  .how code{background:rgba(0,0,0,.2);color:#fff}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: Poppins, Arial, sans-serif; background: #2b2233; color: #fff; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Top bar */
+  .bar { flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 8px 10px; padding-top: calc(8px + env(safe-area-inset-top));
+         background: linear-gradient(90deg, #ff9a6b, #e86a8a 50%, #9b59b6); box-shadow: 0 4px 18px rgba(0,0,0,.25); z-index: 2; }
+  .bar .brand { font-weight: 700; white-space: nowrap; padding: 0 4px; }
+  .chips { flex: 1; display: flex; gap: 6px; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; padding: 2px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; border: none; cursor: pointer; font: inherit; font-size: .88rem; padding: 8px 14px; border-radius: 999px;
+          background: rgba(255,255,255,.2); color: #fff; white-space: nowrap; transition: background .2s, color .2s, transform .15s; }
+  .chip:hover { background: rgba(255,255,255,.32); }
+  .chip.active { background: #fff; color: #b8324f; font-weight: 700; transform: scale(1.04); }
+  .icon { flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer; font-size: 1.05rem;
+          background: rgba(255,255,255,.2); color: #fff; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+  .icon:hover { background: rgba(255,255,255,.35); }
+
+  /* Info line under the bar */
+  .info { flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 12px; font-size: .82rem;
+          background: #3a2e44; color: rgba(255,255,255,.85); text-align: center; }
+  .info b { color: #fff; }
+
+  /* Preview */
+  .stage { flex: 1; position: relative; display: flex; justify-content: center; background: #1d1724; }
+  .stage iframe { border: none; width: 100%; height: 100%; background: #fff; transition: max-width .3s; }
+  body.phone .stage { padding: 14px 0; }
+  body.phone .stage iframe { max-width: 400px; border-radius: 28px; box-shadow: 0 0 0 8px #0d0a12, 0 20px 50px rgba(0,0,0,.5); }
+  .loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2rem; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  .loading.show { opacity: 1; }
+
+  @media (max-width: 640px) {
+    .bar .brand, #phoneBtn { display: none; }
+    .info .for { display: none; }
+  }
 </style>
 </head>
 <body>
-<h1>🎂 Pilih Template</h1>
-<p class="lead">9 tema untuk keluarga, kawan &amp; rakan sekerja</p>
-<div class="grid">
-  <a class="card" href="mak/"><div class="sw" style="background:linear-gradient(90deg,#f6d9d6,#d4607f,#8fae8b)"></div><div class="e">🌷</div><h2>Untuk Mak</h2><div class="for">Mak · Ibu · Mama · Ummi</div><p>Taman bunga lembut. Tekan kuntum untuk mekar jadi ucapan terima kasih, surat, album scrapbook, doa &amp; kek.</p></a>
-  <a class="card" href="ayah/"><div class="sw" style="background:linear-gradient(90deg,#0f1b2d,#c9a24a,#b5432f)"></div><div class="e">🗞️</div><h2>Ayah, Hero Kami</h2><div class="for">Ayah · Abah · Papa</div><p>Muka depan surat khabar keluarga, pingat kehormatan, pesanan ayah, keratan akhbar lama.</p></a>
-  <a class="card" href="bestie/"><div class="sw" style="background:linear-gradient(90deg,#ff4fa3,#ffd23f,#3ddbd9)"></div><div class="e">💅</div><h2>Bestie</h2><div class="for">Kawan baik · BFF</div><p>Gaya sticker pop. Group chat kecoh, kuiz "kenal aku tak?", dinding sebab, photo booth.</p></a>
-  <a class="card" href="adik-beradik/"><div class="sw" style="background:linear-gradient(90deg,#39ff88,#ff3fd8,#2de2ff)"></div><div class="e">🎮</div><h2>LEVEL UP!</h2><div class="for">Adik · Abang · Kakak · remaja</div><p>Game arked retro. Skrin loading, stats watak, achievement, dialog RPG, lawan "boss" kek.</p></a>
-  <a class="card" href="budak/"><div class="sw" style="background:linear-gradient(90deg,#8fd3ff,#ffd23f,#ff5a5f)"></div><div class="e">🎈</div><h2>Si Comel</h2><div class="for">Kanak-kanak (1–9 tahun)</div><p>Warna ceria &amp; haiwan. Pecahkan belon untuk kejutan, benda kegemaran, lilin ikut umur.</p></a>
-  <a class="card" href="atuk-nenek/"><div class="sw" style="background:linear-gradient(90deg,#f4ead8,#a87a2c,#4f6b42)"></div><div class="e">🌼</div><h2>Atuk &amp; Nenek</h2><div class="for">Atuk · Nenek · Tok · Opah</div><p>Tulisan besar &amp; butang A−/A+. Ucapan cucu-cucu, keluarga besar, album sepia, doa.</p></a>
-  <a class="card" href="rakan-sekerja/"><div class="sw" style="background:linear-gradient(90deg,#4f46e5,#14b8a6,#f59e0b)"></div><div class="e">💼</div><h2>Rakan Sekerja</h2><div class="for">Bos · rakan pejabat · pasukan</div><p>Kad ucapan yang terbuka, statistik kelakar, dinding sticky-note dari satu pasukan.</p></a>
-  <a class="card" href="milestone/"><div class="sw" style="background:linear-gradient(90deg,#0c0a08,#d4af37,#f7e7c6)"></div><div class="e">✨</div><h2>Ulang Tahun Istimewa</h2><div class="for">18 · 21 · 30 · 40 · 50 · 60</div><p>Hitam &amp; emas mewah. Kiraan umur, garis masa, gelangsar "dulu vs kini", galeri.</p></a>
-  <a class="card" href="sahabat-jauh/"><div class="sw" style="background:linear-gradient(90deg,#2b59c3,#fff,#d64545)"></div><div class="e">✈️</div><h2>Sahabat Jauh</h2><div class="for">Kawan / keluarga di luar negara</div><p>Tema surat airmail. Laluan kapal terbang, kiraan detik jumpa, poskad terbalik, surat taip.</p></a>
-</div>
-<div class="how">
-  <b>Cara guna:</b> salin folder template ke <code>o/&lt;id-pelanggan&gt;/</code>, letak gambar dalam <code>media/</code>,
-  kemudian ubah bahagian <code>✏️ EDIT SINI</code> (CONFIG &amp; senarai mesej) di bawah fail <code>index.html</code>.
-</div>
+  <div class="bar">
+    <span class="brand">🎂</span>
+    <button class="icon" id="prev" aria-label="Template sebelum">‹</button>
+    <div class="chips" id="chips" role="tablist" aria-label="Pilih template"></div>
+    <button class="icon" id="next" aria-label="Template seterusnya">›</button>
+    <button class="icon" id="phoneBtn" aria-label="Paparan telefon" title="Paparan telefon / penuh">📱</button>
+    <a class="icon" id="openTab" target="_blank" rel="noopener" aria-label="Buka dalam tab baru" title="Buka dalam tab baru">↗</a>
+  </div>
+  <div class="info"><span id="infoTxt"></span></div>
+  <div class="stage">
+    <iframe id="view" title="Pratonton template" allow="autoplay; microphone; fullscreen"></iframe>
+    <div class="loading" id="loading">🎂</div>
+  </div>
+
+<script>
+  // id = dipakai dalam link (#mak), path = folder template (relatif kepada halaman ini)
+  const TEMPLATES = [
+    { id: 'kekasih',       e: '💖', name: 'Kekasih',        for: 'Pasangan · suami · isteri',     path: '../' },
+    { id: 'mak',           e: '🌷', name: 'Mak',            for: 'Mak · Ibu · Mama · Ummi',       path: 'mak/' },
+    { id: 'ayah',          e: '🗞️', name: 'Ayah',           for: 'Ayah · Abah · Papa',            path: 'ayah/' },
+    { id: 'bestie',        e: '💅', name: 'Bestie',         for: 'Kawan baik · BFF',              path: 'bestie/' },
+    { id: 'adik-beradik',  e: '🎮', name: 'Adik-beradik',   for: 'Adik · Abang · Kakak · remaja', path: 'adik-beradik/' },
+    { id: 'budak',         e: '🎈', name: 'Budak',          for: 'Kanak-kanak (1–9 tahun)',       path: 'budak/' },
+    { id: 'atuk-nenek',    e: '🌼', name: 'Atuk & Nenek',   for: 'Atuk · Nenek · Tok · Opah',     path: 'atuk-nenek/' },
+    { id: 'rakan-sekerja', e: '💼', name: 'Rakan Sekerja',  for: 'Bos · rakan pejabat · pasukan', path: 'rakan-sekerja/' },
+    { id: 'milestone',     e: '✨', name: 'Milestone',      for: 'Umur 18 · 21 · 30 · 40 · 50 · 60', path: 'milestone/' },
+    { id: 'sahabat-jauh',  e: '✈️', name: 'Sahabat Jauh',   for: 'Kawan / keluarga di luar negara', path: 'sahabat-jauh/' }
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const view = $('view');
+  let current = -1;
+
+  TEMPLATES.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.setAttribute('role', 'tab');
+    b.textContent = `${t.e} ${t.name}`;
+    b.addEventListener('click', () => select(i));
+    $('chips').appendChild(b);
+  });
+
+  function select(i, fromHash) {
+    i = (i + TEMPLATES.length) % TEMPLATES.length;
+    if (i === current) return;
+    current = i;
+    const t = TEMPLATES[i];
+    // index.html is named explicitly so it also works when opened straight from disk (file://)
+    const url = t.path + 'index.html';
+    $('loading').classList.add('show');
+    view.src = url;
+    $('openTab').href = url;
+    $('infoTxt').innerHTML = '';
+    const name = document.createElement('b');
+    name.textContent = `${t.e} ${t.name}`;
+    const who = document.createElement('span');
+    who.className = 'for';
+    who.textContent = ` — untuk ${t.for}`;
+    $('infoTxt').append(name, who, document.createTextNode(`  (${i + 1}/${TEMPLATES.length})`));
+    [...$('chips').children].forEach((c, k) => {
+      c.classList.toggle('active', k === i);
+      c.setAttribute('aria-selected', k === i);
+    });
+    $('chips').children[i].scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    document.title = `${t.name} — Pilih Template`;
+    if (!fromHash) history.replaceState(null, '', '#' + t.id);
+  }
+
+  view.addEventListener('load', () => $('loading').classList.remove('show'));
+  $('prev').addEventListener('click', () => select(current - 1));
+  $('next').addEventListener('click', () => select(current + 1));
+  $('phoneBtn').addEventListener('click', () => {
+    document.body.classList.toggle('phone');
+    try { localStorage.setItem('phoneView', document.body.classList.contains('phone') ? '1' : '0'); } catch (e) {}
+  });
+  try { if (localStorage.getItem('phoneView') === '1') document.body.classList.add('phone'); } catch (e) {}
+
+  // Keyboard ← → when focus is on the bar (not inside the preview)
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') select(current - 1);
+    if (e.key === 'ArrowRight') select(current + 1);
+  });
+
+  const fromHash = () => {
+    const k = TEMPLATES.findIndex((t) => t.id === location.hash.slice(1));
+    select(k >= 0 ? k : 0, true);
+  };
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+</script>
 </body>
 </html>

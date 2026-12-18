@@ -27,7 +27,7 @@ Upload satu folder ni ke **Netlify Drop** (app.netlify.com/drop), **GitHub Pages
 
 ## 🎁 9 template lain (keluarga, kawan & rakan sekerja)
 
-Dalam folder [`templates/`](templates/) — buka `templates/index.html` untuk pratonton semua.
+Dalam folder [`templates/`](templates/). Buka **`templates/index.html`** untuk pratonton: ada butang di atas untuk tukar antara semua 10 template (termasuk template asal). Link terus ke satu template guna `#nama`, contoh `templates/index.html#bestie`.
 
 | Folder | Untuk | Ciri utama |
 |---|---|---|
